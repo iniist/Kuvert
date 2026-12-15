@@ -224,8 +224,9 @@ try {
   await ph.screenshot({ path: path.join(OUT, "a7-menu.png") });
   await ph.click("#mobileMenu a[href='#varianten']");
   await ph.waitForSelector("#mobileMenu", { state: "hidden" });
-  assert.equal(await ph.$$eval(".plans .plan", (p) => p.length), 3);
-  step("Startseite Handy: Menü mit Farbschema-Umschalter, Schreiben-Knopf, drei Preiskarten");
+  assert.deepEqual(await ph.$$eval("#varianten .compare h3", (h) => h.map((x) => x.textContent)), ["Kuvert", "Kuvert Pro"]);
+  assert.ok(await ph.isVisible("#teams a[href='./teams.html']"), "Hinweis auf Kuvert Teams");
+  step("Startseite Handy: Menü mit Farbschema-Umschalter, Schreiben-Knopf, Preisvergleich");
 
   /* ================= Teams ================= */
   const tp = await rcv.newPage(); watch(tp, "teams");

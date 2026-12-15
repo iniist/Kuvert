@@ -14,7 +14,8 @@
       menuTheme.setAttribute("aria-checked", String(dark));
     }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#09090b" : "#f6f5f2");
+    var tc = getComputedStyle(root).getPropertyValue("--theme-color").trim();   // Startseite (brief.css) setzt eigene Farbe
+    if (meta) meta.setAttribute("content", tc || (dark ? "#09090b" : "#f6f5f2"));
   }
   function toggleTheme() {
     var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";

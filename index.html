@@ -23,15 +23,15 @@
 <meta name="twitter:title" content="Kuvert – Geheimnisse verschicken, ohne Spuren">
 <meta name="twitter:description" content="Verschlüsselt im Browser, ohne Server, ohne Konto. Die Nachricht steckt nur im Link.">
 <meta name="twitter:image" content="https://kuvert.net/og-image.png">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#efe9dd">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Kuvert">
-<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
-<link rel="preload" href="./fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<link rel="preload" href="./fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./fonts.css">
-<link rel="stylesheet" href="./kuvert.css">
+<link rel="stylesheet" href="./brief.css">
 <script src="./qrcode.js" defer></script>
 <script src="./site.js" defer></script>
 <script src="./free-crypto.js" defer></script>
@@ -168,12 +168,11 @@
 <!-- ld+json:end -->
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="logo" href="./" aria-label="Kuvert Startseite">
-      <img class="logo-mark" src="./logo.svg" alt="" width="32" height="32">
+      <img class="logo-mark" src="./logo-siegel.svg" alt="" width="28" height="28">
       Kuvert
     </a>
     <nav class="nav-links" aria-label="Hauptnavigation">
@@ -182,7 +181,7 @@
       <a class="nl" href="./pro.html">Pro</a>
       <a class="nl hide-sm" href="#faq">FAQ</a>
       <a class="icon-btn" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener" aria-label="Quelltext auf GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
-      <a class="btn btn-primary btn-sm nav-cta" href="./app"><span class="cta-long">Kuvert schreiben</span><span class="cta-short">Schreiben</span></a>
+      <a class="nav-cta" href="./app"><span class="cta-long">Kuvert schreiben</span><span class="cta-short">Schreiben</span></a>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Farbschema wechseln"></button>
     </nav>
   </div>
@@ -191,23 +190,27 @@
 <!-- ===================== EMPFÄNGER ===================== -->
 <section class="rview" aria-live="polite">
   <div class="wrap">
-    <div class="card rcard">
-      <div class="kicker">Für dich versiegelt</div>
-      <div class="seal lg on" id="rSeal"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="2.6" fill="currentColor"/><path d="M12 11.5 10.3 17.5h3.4Z" fill="currentColor"/></svg></div>
-      <h1 id="rTitle">Jemand hat dir eine geheime Nachricht geschickt</h1>
+    <div class="envelope rcard">
+      <div class="rhead">
+        <div class="seal on" id="rSeal"><img src="./logo-siegel.svg" alt=""></div>
+        <div>
+          <div class="kicker">Für dich versiegelt</div>
+          <h1 id="rTitle">Jemand hat dir eine geheime Nachricht geschickt</h1>
+        </div>
+      </div>
       <p class="rsub" id="rSub">Gib das Passwort ein, um sie zu öffnen.</p>
       <div id="rPassBlock" class="rpass-row">
         <input class="input" id="rPass" type="text" placeholder="Passwort" autocomplete="off" spellcheck="false" aria-label="Passwort">
-        <button class="btn btn-primary" id="rOpen" type="button">Öffnen</button>
+        <button class="btn-open" id="rOpen" type="button">Öffnen</button>
       </div>
       <div class="reveal" id="rReveal"><div class="redacted"><span></span><span></span><span></span></div></div>
       <p class="note" id="rNote"></p>
       <div class="r-after" id="rAfter">
-        <button class="btn btn-ghost btn-sm" id="rCopy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Inhalt kopieren</button>
+        <button class="textbtn" id="rCopy" type="button">Inhalt kopieren</button>
       </div>
       <div class="r-foot">
         Diese Nachricht stand nur im Link, auf keinem Server.<br>
-        <a href="./" id="createOwn">Selbst ein Kuvert erstellen →</a>
+        <a href="./" id="createOwn">Selbst ein Kuvert schreiben →</a>
       </div>
     </div>
   </div>
@@ -218,55 +221,62 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <a class="pill pill-plain" href="./pro.html">Kuvert Pro: Nachrichten, die sich selbst zerstören <span aria-hidden="true">→</span></a>
-        <h1>Geheimnisse<br>verschicken.<br><span class="serif">Ohne Spuren.</span></h1>
-        <p class="lede">Kuvert verschlüsselt deine Nachricht direkt im Browser und packt sie in einen Link. <strong>Kein Server, kein Konto, nichts gespeichert.</strong></p>
-        <ul class="checks">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>AES-256 im Browser</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Keine Datenbank</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Open Source</li>
+        <h1>Die Nachricht steckt im Link. Sonst nirgends.</h1>
+        <p class="lede">Passwörter und Vertrauliches verschicken, ohne dass es irgendwo liegen bleibt.</p>
+        <ul class="perks">
+          <li><span class="n">01</span><div><b>Kein Server, kein Konto</b><span>Gespeichert wird nichts. Die Nachricht gibt es nur im Link.</span></div></li>
+          <li><span class="n">02</span><div><b>Im Browser verschlüsselt</b><span>AES-256, bevor irgendetwas dein Gerät verlässt.</span></div></li>
+          <li><span class="n">03</span><div><b>Offener Quelltext</b><span>Jeder kann nachprüfen, was Kuvert tut. <a class="ul" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Auf GitHub</a></span></div></li>
         </ul>
+        <p class="aside">Soll die Nachricht nach dem Lesen verschwinden? Das kann <a class="ul" href="./pro.html">Kuvert Pro</a>.</p>
       </div>
 
-      <div class="card composer" id="tool">
-        <div class="composer-head">
-          <span class="composer-title">Neues Kuvert</span>
-          <span class="state-chip" id="stateChip"><span class="seal" id="seal"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="2.6" fill="currentColor"/><path d="M12 11.5 10.3 17.5h3.4Z" fill="currentColor"/></svg></span><span id="stateTxt">Offen</span></span>
-        </div>
-
-        <div class="field">
-          <label class="label" for="secret">Nachricht <span class="hint" id="charHint">0 / 900</span></label>
-          <textarea class="textarea" id="secret" placeholder="WLAN-Passwort, Zugangsdaten, eine vertrauliche Notiz …" maxlength="900"></textarea>
-        </div>
-        <div class="field">
-          <label class="label" for="pass">Passwort <span class="hint">empfohlen</span></label>
-          <div class="input-icon" id="passWrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <input class="input" id="pass" type="text" placeholder="Über einen anderen Weg teilen" autocomplete="off" spellcheck="false">
+      <div>
+        <div class="envelope" id="tool">
+          <div class="env-head">
+            <label class="label" for="secret"><span>Was soll rein?</span><span class="count" id="charHint">0 / 900</span></label>
+            <div class="stamp" id="stateChip" aria-live="polite">
+              <div class="stamp-in">
+                <span class="seal" id="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path class="lk-open" d="M8 11V7a4 4 0 0 1 7.5-2"/><path class="lk-closed" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                <span id="stateTxt">Offen</span>
+              </div>
+            </div>
           </div>
-          <p class="field-note warn" id="passNote">Ohne Passwort kann jeder mit dem Link mitlesen.</p>
-        </div>
+          <textarea class="letter" id="secret" maxlength="900" placeholder="WLAN-Passwort, Zugangsdaten, eine vertrauliche Notiz …"></textarea>
 
-        <div class="out" id="out">
-          <div class="out-label"><span>Dein Link</span><span class="counter" id="counter"></span></div>
-          <div class="out-link" id="outLink"><span id="linkBase"></span><b id="blob"></b></div>
-        </div>
-        <p class="field-note" id="linkCaption" hidden></p>
+          <div class="pass" id="passWrap">
+            <label for="pass">Passwort</label>
+            <input id="pass" type="text" autocomplete="off" spellcheck="false" placeholder="schickst du auf einem anderen Weg">
+            <p class="field-note" id="passNote">Empfohlen. Ohne Passwort kann jeder mit dem Link mitlesen.</p>
+          </div>
 
-        <div class="composer-actions">
-          <button class="btn btn-primary" id="copyBtn" type="button"><span id="copyIc"></span><span id="copyTxt">Link kopieren</span></button>
-          <button class="btn btn-ghost" id="qrBtn" type="button" aria-expanded="false" aria-controls="qr" title="QR-Code anzeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="sr-only">QR-Code</span></button>
-        </div>
-        <div class="qr" id="qr">
-          <div class="qr-frame"><canvas id="qrCanvas" width="116" height="116"></canvas></div>
-          <div class="qr-side">
-            <span id="qrNote">Scannen führt direkt zur Nachricht.</span>
-            <button class="btn btn-ghost btn-sm" id="qrDownload" type="button">Als PNG speichern</button>
+          <div class="actions">
+            <button class="seal-btn" id="copyBtn" type="button">
+              <img class="wax" src="./logo-siegel.svg" alt="">
+              <span id="copyIc"></span><span class="t" id="copyTxt">Link kopieren</span>
+            </button>
+            <button class="textbtn" id="qrBtn" type="button" aria-expanded="false" aria-controls="qr">QR-Code</button>
+            <button class="textbtn" id="exampleBtn" type="button">Beispiel</button>
+          </div>
+
+          <div class="qr" id="qr">
+            <div class="qr-frame"><canvas id="qrCanvas" width="116" height="116"></canvas></div>
+            <div class="qr-side">
+              <span id="qrNote">Scannen führt direkt zur Nachricht.</span>
+              <button class="textbtn" id="qrDownload" type="button">Als PNG speichern</button>
+            </div>
           </div>
         </div>
-        <div class="composer-foot">
-          <a class="link" href="./app">Mehr Platz &amp; Einmal-Kuverts: zur App →</a>
-          <button class="textbtn" id="exampleBtn" type="button">Beispiel</button>
+
+        <div class="anatomy out" id="out" aria-label="So ist dein Link aufgebaut">
+          <div class="addr" id="outLink"><span id="linkBase"></span><b id="blob"></b></div>
+          <div class="addr-meta"><span>Dein Link</span><span id="counter"></span></div>
+          <p class="field-note" id="linkCaption" hidden></p>
+          <dl class="parts">
+            <dt>kuvert.net/</dt><dd>lädt nur diese Seite. Mehr sieht der Server nicht.</dd>
+            <dt class="frag">#…</dt><dd><strong>Das ist deine Nachricht</strong>, verschlüsselt. Browser schicken diesen Teil nie mit.</dd>
+          </dl>
+          <p class="to-app">Mehr Platz oder Einmal-Kuverts? <a class="ul" href="./app">In der App</a></p>
         </div>
       </div>
     </div>
@@ -275,138 +285,103 @@
   <!-- ===================== SO GEHT'S ===================== -->
   <section class="section" id="so">
     <div class="wrap">
-      <div class="sec-head reveal-up">
-        <div class="kicker">So funktioniert's</div>
-        <h2>Der Link <span class="serif">ist</span> das Kuvert.</h2>
-        <p>Alles hinter dem <b class="mono">#</b> schickt dein Browser nie an einen Server. Genau dort steckt deine verschlüsselte Nachricht.</p>
-      </div>
-
-      <div class="anatomy reveal-up" aria-label="Aufbau eines Kuvert-Links">
-        <div class="anatomy-url"><span class="a-host">https://kuvert.net/</span><span class="a-frag">#1xK9vQm2Lr8pT0aZ…</span></div>
-        <div class="anatomy-notes">
-          <div class="anatomy-note"><i></i><span><b>Die Adresse</b> lädt nur diese Seite. Das sieht auch der Server.</span></div>
-          <div class="anatomy-note accent"><i></i><span><b>Das Fragment</b> enthält die verschlüsselte Nachricht. Es bleibt auf deinem Gerät und dem des Empfängers.</span></div>
-        </div>
-      </div>
-
-      <div class="steps">
-        <div class="step reveal-up"><div class="step-n">01</div><h3>Schreiben &amp; versiegeln</h3><p>Nachricht tippen, Passwort setzen. Dein Browser verschlüsselt mit AES-256-GCM, der Schlüssel entsteht aus dem Passwort.</p></div>
-        <div class="step reveal-up"><div class="step-n">02</div><h3>Link teilen</h3><p>Per Chat, Mail oder QR-Code. Das Passwort schickst du über einen <em>anderen</em> Weg, z. B. per SMS oder Anruf.</p></div>
-        <div class="step reveal-up"><div class="step-n">03</div><h3>Öffnen</h3><p>Der Empfänger öffnet den Link, gibt das Passwort ein und liest. Ohne Passwort bleibt die Nachricht unlesbar.</p></div>
-      </div>
+      <h2>So kommt die Nachricht an.</h2>
+      <p class="intro">Alles hinter dem <span class="mono">#</span> schickt dein Browser nie an einen Server. Genau dort steckt die verschlüsselte Nachricht.</p>
+      <ol class="steps">
+        <li><span class="num">1</span><h3>Schreiben</h3><p>Nachricht eintippen, Passwort setzen. Dein Browser verschlüsselt sie mit AES-256-GCM.</p></li>
+        <li><span class="num">2</span><h3>Teilen</h3><p>Den Link per Chat, Mail oder QR-Code. Das Passwort auf einem <em>anderen</em> Weg, etwa per SMS oder Anruf.</p></li>
+        <li><span class="num">3</span><h3>Öffnen</h3><p>Der Empfänger öffnet den Link und gibt das Passwort ein. Ohne Passwort bleibt alles unlesbar.</p></li>
+      </ol>
     </div>
   </section>
 
-  <!-- ===================== VARIANTEN ===================== -->
+  <!-- ===================== PREISE ===================== -->
   <section class="section" id="varianten">
     <div class="wrap">
-      <div class="sec-head center reveal-up">
-        <div class="kicker">Preise</div>
-        <h2>Spurlos – oder <span class="serif">selbstzerstörend.</span></h2>
-        <p>Kuvert bleibt kostenlos und komplett ohne Server. Wer will, dass eine Nachricht nach dem Lesen verschwindet, nimmt Kuvert Pro. Für Teams gibt es ein Angebot nach Maß.</p>
+      <h2>Kostenlos. Oder einmal lesbar.</h2>
+      <p class="intro">Kuvert bleibt kostenlos und ohne Server. Soll eine Nachricht nach dem Lesen verschwinden, gibt es Kuvert Pro.</p>
+
+      <div class="compare" role="table" aria-label="Kuvert und Kuvert Pro im Vergleich">
+        <div class="k blank head" role="columnheader"></div>
+        <div class="v head" role="columnheader">
+          <h3>Kuvert</h3>
+          <p class="price">0 €</p>
+          <p class="per">für immer</p>
+          <a class="go" href="#tool">Jetzt schreiben</a>
+        </div>
+        <div class="v head pro" role="columnheader">
+          <h3>Kuvert Pro</h3>
+          <p class="price">3,33 €</p>
+          <p class="per">im Monat, oder 29 € im Jahr<small>inkl. MwSt., jederzeit zum Laufzeitende kündbar</small></p>
+          <a class="go" href="./pro.html">Kuvert Pro ansehen</a>
+        </div>
+
+        <div class="k" role="rowheader">Wo die Nachricht liegt</div>
+        <div class="v" role="cell">Nur im Link</div>
+        <div class="v pro" role="cell">Verschlüsselt auf dem Server, bis sie geöffnet wird</div>
+
+        <div class="k" role="rowheader">Nach dem Lesen</div>
+        <div class="v" role="cell">Bleibt lesbar, solange der Link existiert</div>
+        <div class="v pro" role="cell">Löscht sich beim ersten Öffnen</div>
+
+        <div class="k" role="rowheader">Verschlüsselung</div>
+        <div class="v" role="cell">AES-256 mit Passwort, im Browser</div>
+        <div class="v pro" role="cell">Ende-zu-Ende, der Server kennt den Schlüssel nie</div>
+
+        <div class="k" role="rowheader">Lesebestätigung</div>
+        <div class="v no" role="cell">Keine</div>
+        <div class="v pro" role="cell">Per Status-Link, Browser oder E-Mail</div>
+
+        <div class="k" role="rowheader">Falsche Passwörter</div>
+        <div class="v no" role="cell">Kein Limit</div>
+        <div class="v pro" role="cell">Nach 5 Versuchen vernichtet</div>
+
+        <div class="k last" role="rowheader">Länge und Ablauf</div>
+        <div class="v last" role="cell">Etwa 900 Zeichen</div>
+        <div class="v pro last" role="cell">Bis 20.000 Zeichen, Ablaufdatum frei wählbar</div>
       </div>
 
-      <div class="plans">
-        <article class="plan reveal-up">
-          <div class="plan-top"><h3>Kuvert</h3><span class="badge ok">Kostenlos</span></div>
-          <p class="tagline">Die Nachricht steckt komplett im Link.</p>
-          <p class="price"><b>0 €</b>für immer</p>
-          <ul class="feat">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Kein Server, keine Datenbank, nichts gespeichert</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>AES-256-Verschlüsselung mit Passwort</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Link oder QR-Code, ohne Konto</li>
-            <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Bleibt lesbar, solange der Link existiert</li>
-            <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Bis ca. 900 Zeichen</li>
-          </ul>
-          <div class="cta"><a class="btn btn-ghost" href="#tool">Jetzt kostenlos nutzen</a></div>
-        </article>
-
-        <article class="plan pro reveal-up">
-          <div class="plan-top"><h3>Kuvert Pro</h3><span class="badge">Pro</span></div>
-          <p class="tagline">Einmal lesen. Dann weg.</p>
-          <p class="price"><b>3,33 €</b>im Monat · oder 29 € im Jahr<small>inkl. MwSt. · Abo, jederzeit zum Laufzeitende kündbar</small></p>
-          <ul class="feat">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Löscht sich nach dem ersten Öffnen</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Lesebestätigung per Status-Link, Browser oder E-Mail</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Ende-zu-Ende verschlüsselt, der Server kennt den Schlüssel nie</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Vernichtung nach 5 falschen Passwörtern</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Ablaufdatum frei wählbar, bis 20.000 Zeichen</li>
-          </ul>
-          <div class="cta"><a class="btn btn-primary" href="./pro.html">Kuvert Pro holen</a></div>
-        </article>
-
-        <article class="plan teams reveal-up" id="teams">
-          <div class="plan-top"><h3>Kuvert Teams</h3><span class="badge muted">Auf Anfrage</span></div>
-          <p class="tagline">Kuvert Pro für das ganze Team.</p>
-          <p class="price"><b>Individuell</b>je nach Teamgröße</p>
-          <ul class="feat">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Alle Pro-Funktionen für jedes Teammitglied</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Lizenzen zentral abgerechnet</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Rechnung auf das Unternehmen, auch per Überweisung</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Staffelpreise je nach Anzahl</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Persönlicher Ansprechpartner</li>
-          </ul>
-          <div class="cta"><a class="btn btn-ghost" href="./teams.html">Anfrage stellen</a></div>
-        </article>
-      </div>
+      <p class="teams-note" id="teams"><b>Für Teams:</b> Kuvert Pro für alle, zentral abgerechnet, Rechnung auch per Überweisung. <a class="ul" href="./teams.html">Anfrage stellen</a></p>
     </div>
   </section>
 
-  <!-- ===================== ÜBER ===================== -->
+  <!-- ===================== WER DAHINTERSTECKT ===================== -->
   <section class="section" id="ueber">
-    <div class="wrap">
-      <div class="sec-head reveal-up">
-        <div class="kicker">Wer steckt dahinter?</div>
-        <h2>Klein, offen, <span class="serif">überprüfbar.</span></h2>
-        <p>Bei einem Werkzeug für Geheimnisse sollst du nicht einfach vertrauen müssen. Deshalb ist bei Kuvert alles offen nachvollziehbar.</p>
+    <div class="wrap about">
+      <div>
+        <h2>Wer dahintersteckt.</h2>
+        <p class="intro">Kuvert kommt von iniist, einem kleinen Software-Studio aus Freiburg im Breisgau. Ohne Investoren, ohne Werbung, ohne Datenhandel.</p>
+        <p class="signed"><img src="./logo-siegel.svg" alt="">iniist, Freiburg</p>
       </div>
-      <div class="steps">
-        <div class="step reveal-up">
-          <div class="step-n"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></div>
-          <h3>Offener Quelltext</h3>
-          <p>Der komplette Code liegt öffentlich auf GitHub, unter MIT-Lizenz. Jeder kann prüfen, dass Kuvert genau das tut, was es verspricht.</p>
-          <p style="margin-top:12px"><a class="link" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Quelltext ansehen →</a></p>
-        </div>
-        <div class="step reveal-up">
-          <div class="step-n"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
-          <h3>Gemacht in Freiburg</h3>
-          <p>Kuvert entwickelt iniist, ein kleines Software-Studio aus Freiburg im Breisgau. Ohne Investoren, ohne Werbung, ohne Datenhandel.</p>
-          <p style="margin-top:12px"><a class="link" href="./impressum.html">Impressum →</a></p>
-        </div>
-        <div class="step reveal-up">
-          <div class="step-n"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div>
-          <h3>Server in Deutschland</h3>
-          <p>Gehostet bei STRATO in Deutschland. Kein Tracking, keine Cookies, keine Schriften oder Skripte von Drittanbietern.</p>
-          <p style="margin-top:12px"><a class="link" href="./datenschutz.html">Datenschutz →</a></p>
-        </div>
-      </div>
+      <ul class="facts">
+        <li><span class="k">Quelltext</span><div><b>Komplett offen, MIT-Lizenz</b><p>Du musst Kuvert nicht vertrauen, du kannst es nachprüfen.</p><a class="ul" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Auf GitHub ansehen</a></div></li>
+        <li><span class="k">Server</span><div><b>STRATO, Deutschland</b><p>Kein Tracking, keine Cookies, keine Schriften oder Skripte von Drittanbietern.</p><a class="ul" href="./datenschutz.html">Datenschutz</a></div></li>
+        <li><span class="k">Anbieter</span><div><b>iniist, Freiburg im Breisgau</b><p>Erreichbar, mit Namen und Anschrift.</p><a class="ul" href="./impressum.html">Impressum</a></div></li>
+      </ul>
     </div>
   </section>
 
   <!-- ===================== FAQ ===================== -->
   <section class="section" id="faq">
-    <div class="wrap faq-grid">
-      <div class="sec-head reveal-up">
-        <div class="kicker">Fragen</div>
-        <h2>Ehrliche <span class="serif">Antworten.</span></h2>
-        <p>Nichts davon musst du glauben: Der <a class="link" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Quelltext ist offen</a>, und im Netzwerk-Tab deines Browsers siehst du, dass beim Versiegeln nichts rausgeht.</p>
-      </div>
-      <div class="faq reveal-up">
-        <details open><summary>Ist das wirklich sicher?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <div class="wrap faq-in">
+      <h2>Fragen</h2>
+      <p class="intro">Nichts davon musst du glauben: Der <a class="ul" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Quelltext ist offen</a>, und im Netzwerk-Tab deines Browsers siehst du, dass beim Versiegeln nichts rausgeht.</p>
+      <div class="faq">
+        <details open><summary>Ist das wirklich sicher?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans"><strong>Mit Passwort: ja.</strong> Verschlüsselt wird mit AES-256-GCM, der Schlüssel entsteht per PBKDF2 (600.000 Runden) aus deinem Passwort. <strong>Ohne Passwort</strong> ist die Nachricht nur kodiert, und jeder mit dem Link kann sie lesen.</div></details>
-        <details><summary>Wie verschicke ich ein Passwort sicher?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <details><summary>Wie verschicke ich ein Passwort sicher?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Tipp die Nachricht in Kuvert ein, setze ein <strong>Passwort</strong> und schick den Link per Chat oder Mail. Das Passwort teilst du über einen <strong>zweiten Weg</strong>, etwa per SMS oder Anruf. Wer nur den Link abfängt, kann nichts lesen. Soll die Nachricht nach dem Lesen verschwinden, nimm <a href="./pro.html">Kuvert Pro</a>.</div></details>
-        <details><summary>Wo werden meine Daten gespeichert?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <details><summary>Wo werden meine Daten gespeichert?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Nirgends. Die kostenlose Version hat keinen Server, keine Datenbank und kein Konto. Die Nachricht existiert nur im Link, den du verschickst.</div></details>
-        <details><summary>Löscht sich die Nachricht nach dem Lesen?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <details><summary>Löscht sich die Nachricht nach dem Lesen?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">In der kostenlosen Version nicht, denn ohne Server gibt es niemanden, der löschen könnte. Lösch den Link dort, wo du ihn geteilt hast. Echte Selbstzerstörung mit Lesebestätigung bietet <a href="./pro.html">Kuvert Pro</a>.</div></details>
-        <details><summary>Was ist der Unterschied zu PrivNote &amp; Co.?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <details><summary>Was ist der Unterschied zu PrivNote &amp; Co.?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Solche Dienste legen deine Nachricht auf ihren Server. Kuvert kommt ohne aus, es gibt also nichts, das gehackt oder herausverlangt werden könnte. Kuvert Pro nutzt einen Server, aber nur für Chiffretext: Den Schlüssel bekommt er nie.</div></details>
-        <details><summary>Wie lang darf eine Nachricht sein?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <details><summary>Wie lang darf eine Nachricht sein?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Etwa 900 Zeichen. Mehr passt nicht zuverlässig in einen Link. Ideal für Passwörter, Codes und kurze Notizen.</div></details>
-        <details><summary>Brauche ich eine App oder ein Konto?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <details><summary>Brauche ich eine App oder ein Konto?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Nein. Kuvert läuft in jedem aktuellen Browser auf Handy, Tablet und Computer. Absender und Empfänger brauchen weder App noch Konto.</div></details>
-        <details><summary>Was kostet das?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <details><summary>Was kostet das?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Kuvert ist kostenlos, ohne Limit und ohne Werbung, und bleibt es auch. Wenn es dir hilft, freue ich mich über eine <a href="https://www.paypal.me/iniist" target="_blank" rel="noopener">kleine Spende</a>.</div></details>
       </div>
     </div>
@@ -416,7 +391,7 @@
 <footer class="footer page">
   <div class="wrap footer-in">
     <div>
-      <a class="logo" href="./"><img class="logo-mark" src="./logo.svg" alt="" width="32" height="32">Kuvert</a>
+      <a class="logo" href="./"><img class="logo-mark" src="./logo-siegel.svg" alt="" width="28" height="28">Kuvert</a>
       <p>Versiegelt im Browser. Gespeichert nirgends.</p>
     </div>
     <nav class="footer-links" aria-label="Fußzeile">
