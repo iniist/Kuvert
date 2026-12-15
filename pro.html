@@ -16,46 +16,46 @@
 <meta property="og:image" content="https://kuvert.net/og-image.png">
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#efe9dd">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Kuvert">
-<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
-<link rel="preload" href="./fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<link rel="preload" href="./fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./kuvert.css">
 <style>
   /* ---------- Pro: Zeitstrahl-Illustration ---------- */
-  .life{padding:26px}
+  .life{padding:30px}
   .life-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-  .life-head span{font-weight:600;font-size:15px}
+  .life-head span{font-weight:520;font-size:20px}
   .tl{list-style:none;position:relative;display:flex;flex-direction:column;gap:20px}
-  .tl::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--line-2);border-radius:2px}
+  .tl::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;border-left:1px dashed var(--line-2)}
   .tl li{position:relative;display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:start}
-  .tl .d{width:22px;height:22px;border-radius:50%;background:var(--bg-2);border:2px solid var(--line-2);display:grid;place-items:center;z-index:1}
+  .tl .d{width:22px;height:22px;border-radius:50%;background:var(--bg-2);border:1px solid var(--line-2);display:grid;place-items:center;z-index:1}
   .tl .d svg{width:12px;height:12px}
   .tl li.a .d{border-color:var(--accent);color:var(--accent)}
-  .tl li.k .d{border-color:var(--ok);background:var(--ok);color:#06281a}
+  .tl li.k .d{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
   .tl li.x .d{border-color:var(--text-3);color:var(--text-3)}
-  .tl b{display:block;font-weight:560;font-size:15px}
-  .tl small{display:block;font-size:13.5px;color:var(--text-3);margin-top:1px}
+  .tl b{display:block;font-weight:550;font-size:18px}
+  .tl small{display:block;font-size:15px;color:var(--text-3);margin-top:1px}
   .tl time{font-family:var(--mono);font-size:12.5px;color:var(--text-3);padding-top:2px}
   .tl s{color:var(--text-3)}
-  .notif{margin-top:24px;display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--bg-3);border:1px solid var(--line-2);box-shadow:var(--shadow-sm);
+  .notif{margin-top:26px;display:flex;gap:12px;align-items:center;padding:14px 0 0;border-top:1px dashed var(--line-2);
     animation:notif 5s ease-in-out infinite}
   .notif .seal{width:34px;height:34px}
-  .notif b{display:block;font-size:14px;font-weight:580}
-  .notif small{font-size:13px;color:var(--text-3)}
+  .notif b{display:block;font-size:17px;font-weight:550}
+  .notif small{font-size:15px;color:var(--text-3)}
   @keyframes notif{0%,8%{opacity:0;transform:translateY(8px)}16%,90%{opacity:1;transform:none}100%{opacity:0}}
-  .soon-box{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-  .soon-box p{flex-basis:100%;font-size:14.5px;color:var(--text-3)}
+  .soon-box{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .soon-box p{flex-basis:100%;font-size:16px;color:var(--text-3)}
 
   .sdot{width:9px;height:9px;border-radius:50%;background:var(--text-3);flex:none}
   /* Empfänger-Extras */
-  .rmeta{font-size:13px;color:var(--text-3);margin-top:14px;font-family:var(--mono)}
+  .rmeta{font-size:14px;color:var(--text-3);margin-top:14px;font-family:var(--mono)}
   .rmeta:empty,#rNote:empty{display:none}
-  .rwarn{margin-top:18px;text-align:left;font-size:14.5px;color:var(--text-2);border-left:3px solid var(--accent);padding:4px 0 4px 14px}
+  .rwarn{margin-top:18px;text-align:left;font-size:17px;color:var(--text-2);border-left:3px solid var(--accent);padding:4px 0 4px 14px}
   .once{margin-bottom:20px}
 
 </style>
@@ -193,7 +193,6 @@
 <!-- ld+json:end -->
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
@@ -205,7 +204,7 @@
       <a class="nl hide-sm menu-only" href="#wie">So geht's</a>
       <a class="nl hide-sm" href="#faq">FAQ</a>
       <a class="nl" href="./">Kostenlos</a>
-      <a class="btn btn-primary btn-sm nav-cta" href="./app"><span class="cta-long">Kuvert schreiben</span><span class="cta-short">Schreiben</span></a>
+      <a class="nav-cta" href="./app"><span class="cta-long">Kuvert schreiben</span><span class="cta-short">Schreiben</span></a>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Farbschema wechseln"></button>
     </nav>
   </div>
@@ -214,7 +213,7 @@
 <!-- ===================== EMPFÄNGER / STATUS ===================== -->
 <section class="rview" aria-live="polite">
   <div class="wrap">
-    <div class="card rcard">
+    <div class="card envelope rcard">
       <div class="kicker" id="rEyebrow">Für dich versiegelt</div>
       <div class="seal lg on" id="rWax"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="2.6" fill="currentColor"/><path d="M12 11.5 10.3 17.5h3.4Z" fill="currentColor"/></svg></div>
       <h1 id="rTitle">Einen Moment …</h1>
@@ -252,12 +251,12 @@
     <div class="wrap hero-grid">
       <div>
         <span class="badge" id="heroBadge">Bald verfügbar</span>
-        <h1>Einmal lesen.<br><span class="serif">Dann weg.</span></h1>
+        <h1>Einmal lesen.<br>Dann weg.</h1>
         <p class="lede">Kuvert Pro löscht deine Nachricht nach dem ersten Öffnen und <strong>sagt dir, wann sie gelesen wurde</strong>. Verschlüsselt im Browser, der Server sieht nur Chiffretext.</p>
-        <ul class="checks">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Selbstzerstörung</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Lesebestätigung</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Ende-zu-Ende</li>
+        <ul class="perks">
+          <li><span class="n">01</span><div><b>Selbstzerstörung</b><span>Nach dem ersten Öffnen gelöscht, auch auf dem Server.</span></div></li>
+          <li><span class="n">02</span><div><b>Lesebestätigung</b><span>Du erfährst, wann deine Nachricht geöffnet wurde.</span></div></li>
+          <li><span class="n">03</span><div><b>Ende-zu-Ende verschlüsselt</b><span>Der Server sieht nur Chiffretext, nie den Schlüssel.</span></div></li>
         </ul>
         <div class="soon-box" id="heroSoon">
           <a class="btn btn-primary" href="./">Bis dahin kostenlos nutzen</a>
@@ -267,11 +266,11 @@
         <div class="soon-box" id="heroLive" hidden>
           <a class="btn btn-primary" id="planBuy" href="./app?mode=pro">Pro kaufen</a>
           <a class="btn btn-ghost" id="planApp" href="./app?mode=pro">Schlüssel eingeben</a>
-          <p><span class="price-line"><span id="planPrice"></span> <small>inkl. MwSt.</small></span><br><small style="color:var(--text-3)">Abo, verlängert sich automatisch, jederzeit zum Laufzeitende kündbar. Es gelten die <a class="link" href="./nutzungsbedingungen.html">Nutzungsbedingungen</a>.</small><br>Für Teams? <a class="link" href="./teams.html">Kuvert Teams auf Anfrage</a></p>
+          <p><span class="price-line"><span id="planPrice"></span> <small>inkl. MwSt.</small></span><br><small style="color:var(--text-3);font-size:15px">Abo, verlängert sich automatisch, jederzeit zum Laufzeitende kündbar. Es gelten die <a class="link" href="./nutzungsbedingungen.html">Nutzungsbedingungen</a>.</small><br>Für Teams? <a class="link" href="./teams.html">Kuvert Teams auf Anfrage</a></p>
         </div>
       </div>
 
-      <div class="card life" aria-hidden="true">
+      <div class="card envelope life" aria-hidden="true">
         <div class="life-head"><span>Lebenslauf eines Kuverts</span><span class="badge muted">Pro</span></div>
         <ol class="tl">
           <li class="a"><span class="d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg></span><div><b>Versiegelt im Browser</b><small>Nur Chiffretext geht an den Server</small></div><time>14:02</time></li>
@@ -287,14 +286,14 @@
   <!-- ===================== WIE ===================== -->
   <section class="section" id="wie">
     <div class="wrap">
-      <div class="sec-head reveal-up">
+      <div class="sec-head">
         <div class="kicker">So funktioniert Pro</div>
-        <h2>Der Server bewahrt auf, <span class="serif">ohne mitzulesen.</span></h2>
+        <h2>Der Server bewahrt auf, ohne mitzulesen.</h2>
       </div>
       <div class="steps">
-        <div class="step reveal-up"><div class="step-n">01</div><h3>Im Browser verschlüsseln</h3><p>Ein zufälliger 256-Bit-Schlüssel verschlüsselt die Nachricht. Er steht nur hinter dem <b class="mono">#</b> im Link und erreicht nie einen Server.</p></div>
-        <div class="step reveal-up"><div class="step-n">02</div><h3>Genau einmal abholen</h3><p>Nur wer den Link (und ggf. das Passwort) hat, kann abholen. Der Server gibt den Chiffretext einmal heraus und löscht ihn im selben Moment.</p></div>
-        <div class="step reveal-up"><div class="step-n">03</div><h3>Du erfährst es</h3><p>Status-Link, Browser-Meldung oder E-Mail zeigen dir, wann geöffnet wurde. Wurde der Link abgefangen, sieht der Empfänger „bereits geöffnet“.</p></div>
+        <div class="step"><div class="step-n">1</div><h3>Im Browser verschlüsseln</h3><p>Ein zufälliger 256-Bit-Schlüssel verschlüsselt die Nachricht. Er steht nur hinter dem <b class="mono">#</b> im Link und erreicht nie einen Server.</p></div>
+        <div class="step"><div class="step-n">2</div><h3>Genau einmal abholen</h3><p>Nur wer den Link (und ggf. das Passwort) hat, kann abholen. Der Server gibt den Chiffretext einmal heraus und löscht ihn im selben Moment.</p></div>
+        <div class="step"><div class="step-n">3</div><h3>Du erfährst es</h3><p>Status-Link, Browser-Meldung oder E-Mail zeigen dir, wann geöffnet wurde. Wurde der Link abgefangen, sieht der Empfänger „bereits geöffnet“.</p></div>
       </div>
     </div>
   </section>
@@ -302,12 +301,12 @@
   <!-- ===================== FAQ ===================== -->
   <section class="section" id="faq">
     <div class="wrap faq-grid">
-      <div class="sec-head reveal-up">
+      <div class="sec-head">
         <div class="kicker">Fragen zu Pro</div>
-        <h2>Kurz <span class="serif">erklärt.</span></h2>
+        <h2>Kurz erklärt.</h2>
         <p>Empfänger brauchen nichts: kein Konto, keine Lizenz. Öffnen ist immer kostenlos.</p>
       </div>
-      <div class="faq reveal-up">
+      <div class="faq">
         <details open><summary>Kann der Server meine Nachricht lesen?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans"><strong>Nein.</strong> Verschlüsselt wird in deinem Browser, der Schlüssel steht nur im <strong>#</strong>-Teil des Links. Auf dem Server liegt ausschließlich Chiffretext, unlesbar auch für den Betreiber und den Hoster.</div></details>
         <details><summary>Was wird gespeichert, und wie lange?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>

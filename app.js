@@ -44,7 +44,7 @@
     const has = !!$("pw").value, el = $("pwNote");
     $("pwWrap").classList.toggle("on", has);
     if (mode === "pro") { el.textContent = has ? "Der Empfänger braucht zusätzlich dieses Passwort." : "Auch ohne Passwort: nur einmal lesbar, Ende-zu-Ende verschlüsselt."; el.className = "field-note ok"; }
-    else { el.textContent = has ? "Verschlüsselt. Nur mit diesem Passwort lesbar." : "Ohne Passwort kann jeder mit dem Link mitlesen."; el.className = "field-note " + (has ? "ok" : "warn"); }
+    else { el.textContent = has ? "Verschlüsselt. Nur mit diesem Passwort lesbar." : "Empfohlen. Ohne Passwort kann jeder mit dem Link mitlesen."; el.className = "field-note " + (has ? "ok" : "warn"); }
   }
 
   /* Passwort aus gut unterscheidbaren Zeichen, z. B. „k7qm-x4tp-9vzr“ (≈ 60 Bit) */

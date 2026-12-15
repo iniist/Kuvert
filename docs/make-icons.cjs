@@ -4,7 +4,7 @@ const path = require("path");
 const SEAL = require('fs').readFileSync(path.join(__dirname, '..', 'logo.svg'), 'utf8');
 const page = (size, radius, inner) => `<html><body style="margin:0;background:transparent">
   <div style="width:${size}px;height:${size}px;border-radius:${radius}px;display:grid;place-items:center;
-    background:radial-gradient(circle at 50% 35%,#1d1e22,#0b0b0d)">
+    background:radial-gradient(circle at 50% 35%,#f6f1e7,#e8e0d0)">
     <div style="width:${inner}px;height:${inner}px">${SEAL.replace("<svg ", '<svg width="100%" height="100%" ')}</div>
   </div></body></html>`;
 (async () => {

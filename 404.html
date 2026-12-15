@@ -9,13 +9,12 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Kuvert">
-<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/kuvert.css">
 <script src="/site.js" defer></script>
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"></div>
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="logo" href="/" aria-label="Kuvert Startseite">
@@ -23,19 +22,19 @@
       Kuvert
     </a>
     <nav class="nav-links" aria-label="Hauptnavigation">
-      <a class="btn btn-primary btn-sm nav-cta" href="/app"><span class="cta-long">Kuvert schreiben</span><span class="cta-short">Schreiben</span></a>
+      <a class="nav-cta" href="/app"><span class="cta-long">Kuvert schreiben</span><span class="cta-short">Schreiben</span></a>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Farbschema wechseln"></button>
     </nav>
   </div>
 </header>
 <main class="wrap">
   <section class="rview" style="display:block">
-    <div class="card rcard">
+    <div class="card envelope rcard">
       <div class="kicker">Fehler 404</div>
       <div class="seal lg gone"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="2.6" fill="currentColor"/><path d="M12 11.5 10.3 17.5h3.4Z" fill="currentColor"/></svg></div>
       <h1>Dieses Kuvert gibt es nicht.</h1>
       <p class="rsub">Die Seite wurde nicht gefunden. Vielleicht ist der Link unvollständig.</p>
-      <a class="btn btn-primary" href="/">Zur Startseite</a>
+      <p style="margin-top:22px"><a class="btn btn-primary" href="/">Zur Startseite</a></p>
     </div>
   </section>
 </main>

@@ -13,13 +13,13 @@
 <meta property="og:description" content="Nachricht schreiben, im Browser verschlüsseln, als Link teilen.">
 <meta property="og:url" content="https://kuvert.net/app">
 <meta property="og:image" content="https://kuvert.net/og-image.png">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#efe9dd">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Kuvert">
-<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
-<link rel="preload" href="./fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<link rel="preload" href="./fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./kuvert.css">
 <style>
@@ -27,67 +27,66 @@
   body.app{min-height:100dvh}
   .app-main{padding-top:clamp(20px,3vw,36px);padding-bottom:60px}
   .app-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
-  .app-head h1{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.035em;line-height:1.05;font-weight:630}
-  .app-head h1 .serif{color:var(--accent)}
+  .app-head h1{font-size:clamp(36px,4vw,52px)}
   .head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .lic-chip{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text-2);border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;background:var(--bg-2)}
+  .lic-chip{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--text-2);border:1px solid var(--line-2);padding:3px 10px 4px}
   .lic-chip .sdot{width:8px;height:8px;border-radius:50%;background:var(--text-3)}
   .lic-chip.on{border-color:color-mix(in srgb,var(--ok) 45%,var(--line-2))}
   .lic-chip.on .sdot{background:var(--ok)}
 
-  .app-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
-  .app-compose{padding:clamp(18px,2.4vw,26px)}
-  .app-side{display:flex;flex-direction:column;gap:20px;position:sticky;top:88px}
+  .app-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+  .app-compose{padding:clamp(24px,3vw,34px)}
+  .app-side{display:flex;flex-direction:column;gap:28px;position:sticky;top:24px}
 
   /* Art des Kuverts */
-  .mode-q{margin-bottom:8px}
-  .mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
-  .mode button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:14px;padding:12px 14px 13px 42px;display:flex;flex-direction:column;gap:3px;
-    border:1.5px solid var(--line-2);background:var(--bg-2);transition:border-color .15s,background .15s}
+  .mode-q{margin-bottom:10px}
+  .mode{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+  .mode button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:0;padding:12px 14px 13px 42px;display:flex;flex-direction:column;gap:3px;
+    border:1px solid var(--line-2);background:transparent;transition:border-color .15s,background .15s}
   .mode button::before{content:"";position:absolute;left:14px;top:14px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid var(--text-3);background:var(--bg);transition:border .15s}
-  .mode button b{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--text);line-height:1.25}
-  .mode button .sub{font-size:12.5px;color:var(--text-3);line-height:1.35}
+  .mode button b{font-size:18px;font-weight:550;color:var(--text);line-height:1.25}
+  .mode button .sub{font-size:14.5px;color:var(--text-3);line-height:1.35}
   .mode button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
   .mode button[aria-checked="true"]::before{border:5.5px solid var(--accent)}
   .mode button[aria-checked="true"] .sub{color:var(--text-2)}
   @media(hover:hover){.mode button:hover{border-color:var(--text-3)} .mode button[aria-checked="true"]:hover{border-color:var(--accent)}}
   .mode button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .mode .tag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+  .mode .tag{font-size:14px;font-weight:500;color:var(--accent);margin-left:6px}
 
-  .app-text{min-height:clamp(180px,32vh,360px);font-size:16px}
-  .pw-row{display:flex;gap:8px}
+  .app-text{min-height:calc(34px * 7)}
+  .pw-row{display:flex;gap:14px;align-items:flex-end}
   .pw-row .input-icon{flex:1}
-  .pw-row .btn{height:auto;padding:0 14px}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-  .check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--text-2);cursor:pointer}
+  .pw-row .btn{min-height:40px;padding:0 14px;font-size:16px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+  .check{margin-top:18px}
   .check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
-  .pro-lock{margin-top:16px;padding:16px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line-2));background:var(--accent-soft)}
-  .pro-lock p{font-size:14.5px;color:var(--text-2);margin-bottom:12px}
+  .pro-lock{margin-top:22px;padding:16px 0 0;border-top:1px dashed var(--accent)}
+  .pro-lock p{font-size:17px;color:var(--text-2);margin-bottom:12px}
   .pro-lock .row{display:flex;gap:10px;flex-wrap:wrap}
 
   /* Aktionsleiste: Desktop im Formular, Handy fest unten am Daumen */
-  .app-actions{display:flex;gap:10px;margin-top:20px}
-  .app-actions .btn-primary{flex:1;height:52px;font-size:16px}
+  .app-actions{display:flex;gap:10px;margin-top:26px}
+  .app-actions .btn-primary{flex:1;min-height:54px;font-size:19px}
   .app-actions .hint{display:none}
 
   /* Ergebnis */
-  .result{padding:clamp(18px,2.4vw,24px)}
+  .result{padding:clamp(22px,2.6vw,30px)}
   .result-empty{text-align:center;padding:26px 8px}
   .result-empty .seal{margin:0 auto 14px}
-  .result-empty h2{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
-  .result-empty p{font-size:14px;color:var(--text-3);max-width:30ch;margin:0 auto}
+  .result-empty h2{font-size:22px;font-weight:520;letter-spacing:-.01em;margin-bottom:6px}
+  .result-empty p{font-size:16px;color:var(--text-3);max-width:30ch;margin:0 auto}
   .result-full[hidden],.result-empty[hidden]{display:none!important}
   .result-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  .result-top h2{font-size:18px;font-weight:620;letter-spacing:-.02em}
-  .result-top p{font-size:13.5px;color:var(--text-3)}
+  .result-top h2{font-size:24px;font-weight:520;letter-spacing:-.01em;line-height:1.15}
+  .result-top p{font-size:15px;color:var(--text-3)}
   .result .out{margin-top:0}
-  .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .r-actions .btn{height:44px}
+  .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .r-actions .btn{min-height:46px;font-size:17px}
   .r-actions .btn.wide{grid-column:1/-1}
-  .pw-remind{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg-3);border:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text-2)}
-  .pw-remind code{font-family:var(--mono);color:var(--text);font-size:13.5px;word-break:break-all}
+  .pw-remind{margin-top:18px;padding:12px 0;border-top:1px dashed var(--line-2);border-bottom:1px dashed var(--line-2);display:flex;align-items:center;gap:10px;font-size:16px;color:var(--text-2)}
+  .pw-remind code{font-family:var(--mono);color:var(--accent);font-size:15px;word-break:break-all}
   .pw-remind .textbtn{margin-left:auto;white-space:nowrap}
-  .status-line{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:14px;padding:12px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2)}
+  .status-line{display:flex;align-items:center;gap:10px;font-size:17px;margin-top:18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .sdot{width:9px;height:9px;border-radius:50%;background:var(--text-3);flex:none}
   .sdot.waiting{background:var(--accent);animation:pulse 1.8s infinite}
   .sdot.read{background:var(--ok)}
@@ -97,33 +96,31 @@
   .sheet-close{display:none}
 
   /* Lizenz */
-  .lic-box{padding:18px}
-  .lic-box h3{font-size:15px;font-weight:600;margin-bottom:10px;letter-spacing:-.01em}
-  .lic-box form{display:flex;gap:8px}
-  .lic-box form .input{height:42px;padding:8px 12px;font-size:14.5px}
-  .lic-box .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13.5px}
-  .lic-on{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--text-2)}
+  .lic-box{padding:22px 24px}
+  .lic-box h3{font-size:22px;margin-bottom:10px}
+  .lic-box form{display:flex;gap:14px;align-items:flex-end}
+  .lic-box form .input{font-size:16px;font-family:var(--mono)}
+  .lic-box .links{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:16px}
+  .lic-on{display:flex;flex-direction:column;gap:8px;font-size:16px;color:var(--text-2)}
   .lic-on b{color:var(--ok);font-weight:600}
   #licNote:empty{display:none}
-  .lic-terms{font-size:12.5px;color:var(--text-3);margin-top:10px}
+  .lic-terms{font-size:14px;color:var(--text-3);margin-top:10px}
 
   /* Deine Kuverts */
-  .sent{margin-top:20px;padding:clamp(18px,2.4vw,24px)}
+  .sent{margin-top:28px;padding:clamp(22px,2.6vw,30px)}
   .sent-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
-  .sent-head h2{font-size:17px;font-weight:600;letter-spacing:-.02em}
-  .sent-row{display:flex;align-items:center;gap:8px 18px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+  .sent-head h2{font-size:24px;font-weight:520;letter-spacing:-.01em}
+  .sent-row{display:flex;align-items:center;gap:8px 18px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:16px;flex-wrap:wrap}
   .sent-row:last-child{border-bottom:0}
   .sent-row .when{font-family:var(--mono);font-size:12.5px;color:var(--text-3);min-width:150px}
   .sent-row .st{display:flex;align-items:center;gap:9px;flex:1;min-width:200px;color:var(--text-2)}
   .sent-row .acts{display:flex;gap:14px}
-  .linkbtn{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:13.5px;color:var(--text-3);border-bottom:1px solid var(--line-2)}
-  .linkbtn:hover{color:var(--accent);border-color:var(--accent)}
-  .sent-cap{font-size:12.5px;color:var(--text-3);margin-top:10px}
+  .sent-cap{font-size:14px;color:var(--text-3);margin-top:10px}
 
   .sheet-backdrop{display:none}
   .app-foot{border-top:1px solid var(--line);padding:22px 0 30px}
-  .app-foot .wrap{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:13.5px}
-  .app-foot a{color:var(--text-3)}
+  .app-foot .wrap{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:16px}
+  .app-foot a{color:var(--text-3);text-decoration:none}
   .app-foot a:hover{color:var(--accent)}
 
   /* ================= Handy ================= */
@@ -135,21 +132,21 @@
     .app-head{margin-bottom:14px}
     .opts{grid-template-columns:1fr}
     .app-actions{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:45;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
-      background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);flex-direction:column;gap:6px}
+      background:var(--bg);border-top:1px solid var(--line-2);flex-direction:column;gap:6px}
     .app-actions .btn-primary{width:100%;height:54px}
-    .app-actions .hint{display:block;text-align:center;font-size:12px;color:var(--text-3)}
+    .app-actions .hint{display:block;text-align:center;font-size:14px;color:var(--text-3)}
     /* Tastatur offen: Leiste sitzt direkt darüber, kompakt */
     body.kb-open .app-actions{padding-bottom:10px}
     html{scroll-padding-bottom:110px}
     body.kb-open .app-actions .hint{display:none}
     /* Ergebnis als Blatt von unten */
     .result-card{display:none}
-    .result-card.show{display:block;position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;
+    .result-card.show{display:block;position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:88dvh;overflow:auto;border-radius:0;
       padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:sheet .25s cubic-bezier(.2,.8,.2,1)}
-    .result-card.show::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line-2);margin:0 auto 10px}
-    .sheet-backdrop.show{display:block;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45)}
+    .result-card.show::before{content:"";display:block;height:5px;margin:-22px -22px 18px;background:repeating-linear-gradient(-45deg,var(--wax) 0 10px,transparent 10px 20px,var(--air) 20px 30px,transparent 30px 40px);opacity:.55}
+    .sheet-backdrop.show{display:block;position:fixed;inset:0;z-index:65;background:rgba(31,28,23,.45)}
     .sheet-close{display:inline-flex;margin-left:auto}
-    .r-actions .btn{height:50px;font-size:15.5px}
+    .r-actions .btn{min-height:50px;font-size:17px}
     .result-card.show{background:var(--bg-2);border-bottom:0}
   }
   @media(max-width:520px){
@@ -160,7 +157,7 @@
     .mode{gap:8px}
     .mode button{padding:11px 10px 12px 36px}
     .mode button::before{left:11px;top:13px}
-    .mode button b{font-size:14.5px}
+    .mode button b{font-size:16.5px}
   }
   @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
 </style>
@@ -172,7 +169,6 @@
 <script src="./app.js" defer></script>
 </head>
 <body class="app">
-<div class="backdrop" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
@@ -191,7 +187,7 @@
 
 <main class="wrap app-main">
   <div class="app-head">
-    <h1>Neues <span class="serif">Kuvert</span></h1>
+    <h1>Neues Kuvert</h1>
     <div class="head-right">
     <button class="btn btn-ghost btn-sm" id="installBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>App installieren</button>
     <span class="lic-chip" id="licChip"><span class="sdot"></span><span id="licChipText">Kostenlos</span></span>
@@ -200,7 +196,7 @@
 
   <div class="app-grid">
     <!-- ============ Schreiben ============ -->
-    <section class="card app-compose" aria-label="Kuvert schreiben">
+    <section class="card envelope app-compose" aria-label="Kuvert schreiben">
       <div class="label mode-q" id="modeQ">Wie oft darf man es öffnen?</div>
       <div class="mode" role="radiogroup" aria-labelledby="modeQ">
         <button type="button" role="radio" data-mode="free" aria-checked="true"><b>Beliebig oft</b><span class="sub">Kostenlos · ohne Server</span></button>
@@ -221,7 +217,7 @@
           </div>
           <button class="btn btn-ghost" id="pwGen" type="button" title="Sicheres Passwort erzeugen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span class="gen-label">Erzeugen</span></button>
         </div>
-        <p class="field-note warn" id="pwNote">Ohne Passwort kann jeder mit dem Link mitlesen.</p>
+        <p class="field-note warn" id="pwNote">Empfohlen. Ohne Passwort kann jeder mit dem Link mitlesen.</p>
       </div>
 
       <div id="proOpts" hidden>
@@ -239,7 +235,7 @@
       </div>
 
       <div class="pro-lock" id="proLock" hidden>
-        <p><b style="color:var(--text)">Einmal-Kuverts gehören zu Kuvert Pro.</b> Sie löschen sich nach dem ersten Öffnen und melden dir, wann gelesen wurde.</p>
+        <p><b style="color:var(--text);font-weight:560">Einmal-Kuverts gehören zu Kuvert Pro.</b> Sie löschen sich nach dem ersten Öffnen und melden dir, wann gelesen wurde.</p>
         <div class="row">
           <a class="btn btn-primary btn-sm" id="lockBuy" href="./pro.html">Pro holen</a>
           <button class="btn btn-ghost btn-sm" id="lockKey" type="button">Ich habe einen Schlüssel</button>
