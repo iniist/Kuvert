@@ -44,3 +44,7 @@ Sprache der Website: Deutsch. Anbieter: iniist (Deutschland). Quelltext: https:/
 - [Nutzungsbedingungen](https://kuvert.net/nutzungsbedingungen.html)
 - [Impressum](https://kuvert.net/impressum.html)
 - [Quelltext auf GitHub](https://github.com/iniist/Kuvert)
+- [Ratgeber](https://kuvert.net/ratgeber.html): Übersicht der Ratgeber
+- [Passwort sicher verschicken](https://kuvert.net/passwort-sicher-verschicken.html): Warum nicht per E-Mail/Chat, Zwei-Kanal-Regel, Schritt für Schritt
+- [Selbstzerstörende Nachricht verschicken](https://kuvert.net/selbstzerstoerende-nachricht.html): Wie Einmal-Links funktionieren, was sie schützen und was nicht
+- [Privnote-Alternative](https://kuvert.net/privnote-alternative.html): Kuvert im Vergleich zu Notiz-Diensten mit Server

@@ -195,7 +195,7 @@
         <div class="seal on" id="rSeal"><img src="./logo.svg" alt=""></div>
         <div>
           <div class="kicker">Für dich versiegelt</div>
-          <h1 id="rTitle">Jemand hat dir eine geheime Nachricht geschickt</h1>
+          <h2 id="rTitle" class="rtitle">Jemand hat dir eine geheime Nachricht geschickt</h2>
         </div>
       </div>
       <p class="rsub" id="rSub">Gib das Passwort ein, um sie zu öffnen.</p>
@@ -221,7 +221,7 @@
   <section class="hero">
     <div class="wrap hero-grid hero-home">
       <div>
-        <h1>Die Nachricht steckt im Link. Sonst nirgends.</h1>
+        <h1><span class="h1-pre">Passwörter sicher teilen</span> Die Nachricht steckt im Link. Sonst nirgends.</h1>
         <p class="lede">Passwörter und Vertrauliches verschicken, ohne dass es irgendwo liegen bleibt.</p>
         <ul class="perks">
           <li><span class="n">01</span><div><b>Kein Server, kein Konto</b><span>Gespeichert wird nichts. Die Nachricht gibt es nur im Link.</span></div></li>
@@ -285,13 +285,14 @@
   <!-- ===================== SO GEHT'S ===================== -->
   <section class="section" id="so">
     <div class="wrap">
-      <h2>So kommt die Nachricht an.</h2>
+      <h2>So verschickst du ein Passwort sicher.</h2>
       <p class="intro">Alles hinter dem <span class="mono">#</span> schickt dein Browser nie an einen Server. Genau dort steckt die verschlüsselte Nachricht.</p>
       <ol class="steps">
         <li><span class="num">1</span><h3>Schreiben</h3><p>Nachricht eintippen, Passwort setzen. Dein Browser verschlüsselt sie mit AES-256-GCM.</p></li>
         <li><span class="num">2</span><h3>Teilen</h3><p>Den Link per Chat, Mail oder QR-Code. Das Passwort auf einem <em>anderen</em> Weg, etwa per SMS oder Anruf.</p></li>
         <li><span class="num">3</span><h3>Öffnen</h3><p>Der Empfänger öffnet den Link und gibt das Passwort ein. Ohne Passwort bleibt alles unlesbar.</p></li>
       </ol>
+      <p class="more">Ausführlicher: <a class="inline" href="./passwort-sicher-verschicken.html">Passwort sicher verschicken</a> · <a class="inline" href="./selbstzerstoerende-nachricht.html">Selbstzerstörende Nachrichten</a> · <a class="inline" href="./ratgeber.html">alle Ratgeber</a></p>
     </div>
   </section>
 
@@ -364,7 +365,7 @@
   <!-- ===================== FAQ ===================== -->
   <section class="section" id="faq">
     <div class="wrap faq-in">
-      <h2>Fragen</h2>
+      <h2>Häufige Fragen</h2>
       <p class="intro">Nichts davon musst du glauben: Der <a class="ul" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Quelltext ist offen</a>, und im Netzwerk-Tab deines Browsers siehst du, dass beim Versiegeln nichts rausgeht.</p>
       <div class="faq">
         <details open><summary>Ist das wirklich sicher?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
@@ -395,6 +396,7 @@
       <p>Versiegelt im Browser. Gespeichert nirgends.</p>
     </div>
     <nav class="footer-links" aria-label="Fußzeile">
+      <a href="./ratgeber.html">Ratgeber</a>
       <a href="./pro.html">Kuvert Pro</a>
       <a href="./teams.html">Kuvert Teams</a>
       <a href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">GitHub</a>

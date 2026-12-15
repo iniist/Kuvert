@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privnote-Alternative ohne Server – Kuvert</title>
+<meta name="description" content="Kuvert als Alternative zu Privnote und One-Time Secret: verschlüsselt im Browser, Open Source, ohne Konto. Die kostenlose Version speichert gar nichts.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://kuvert.net/privnote-alternative.html">
+<link rel="alternate" hreflang="de" href="https://kuvert.net/privnote-alternative.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kuvert">
+<meta property="og:title" content="Privnote-Alternative: Nachrichten teilen, ohne dass ein Server sie speichert">
+<meta property="og:description" content="Kuvert als Alternative zu Privnote und One-Time Secret: verschlüsselt im Browser, Open Source, ohne Konto. Die kostenlose Version speichert gar nichts.">
+<meta property="og:url" content="https://kuvert.net/privnote-alternative.html">
+<meta property="og:image" content="https://kuvert.net/og-image.png">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#efe9dd">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Kuvert">
+<script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<link rel="preload" href="./fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./fonts.css">
+<link rel="stylesheet" href="./kuvert.css">
+<script src="./site.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://kuvert.net/privnote-alternative.html#article",
+      "headline": "Eine Privnote-Alternative, die nichts speichert",
+      "description": "Kuvert als Alternative zu Privnote und One-Time Secret: verschlüsselt im Browser, Open Source, ohne Konto. Die kostenlose Version speichert gar nichts.",
+      "inLanguage": "de",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15",
+      "mainEntityOfPage": "https://kuvert.net/privnote-alternative.html",
+      "image": "https://kuvert.net/og-image.png",
+      "author": {
+        "@type": "Organization",
+        "name": "Kuvert",
+        "url": "https://kuvert.net/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Kuvert",
+        "url": "https://kuvert.net/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://kuvert.net/icons/icon-512.png"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Kuvert",
+          "item": "https://kuvert.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Ratgeber",
+          "item": "https://kuvert.net/ratgeber.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Eine Privnote-Alternative, die nichts speichert",
+          "item": "https://kuvert.net/privnote-alternative.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="./" aria-label="Kuvert Startseite">
+      <img class="logo-mark" src="./logo.svg" alt="" width="32" height="32">
+      Kuvert
+    </a>
+    <nav class="nav-links" aria-label="Hauptnavigation">
+      <a class="nl hide-sm" href="./#so">So geht's</a>
+      <a class="nl hide-sm" href="./pro.html">Pro</a>
+      <a class="nl hide-sm" href="./#faq">FAQ</a>
+      <a class="nav-cta" href="./app"><span class="cta-long">Kuvert schreiben</span><span class="cta-short">Schreiben</span></a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Farbschema wechseln"></button>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <main class="legal guide">
+    <nav class="crumbs" aria-label="Brotkrumen"><a href="./">Kuvert</a> <span aria-hidden="true">/</span> <a href="./ratgeber.html">Ratgeber</a></nav>
+
+    <h1>Eine Privnote-Alternative, die nichts speichert</h1>
+    <p class="lead">Stand: Dezember 2026 · 3 Minuten Lesezeit</p>
+
+    <div class="highlight answer">
+      <p><strong>Kurz gesagt:</strong> Privnote, One-Time Secret und ähnliche Dienste bewahren deine Nachricht bis zum Öffnen auf ihrem Server auf. Die kostenlose Version von Kuvert speichert sie nirgends: Die Nachricht steckt verschlüsselt im Link selbst. Kuvert ist Open Source und braucht kein Konto.</p>
+    </div>
+
+    <h2>Der Unterschied: Wo liegt die Nachricht?</h2>
+    <p>Bei klassischen Notiz-Diensten schreibst du eine Nachricht, sie wird auf dem Server des Anbieters abgelegt und du bekommst einen Link, der darauf zeigt. Beim Öffnen wird sie gelöscht. Das funktioniert, setzt aber voraus, dass du dem Betreiber vertraust: dass er wirklich löscht, nicht mitliest und gut auf seine Server aufpasst.</p>
+    <p>Kuvert dreht das um. Dein Browser verschlüsselt die Nachricht und hängt sie hinter das <span class="mono">#</span> im Link. Diesen Teil eines Links schicken Browser grundsätzlich nicht an den Server. Es gibt also nichts, was gespeichert, gelöscht oder gestohlen werden könnte.</p>
+
+    <div class="table-wrap">
+      <table class="vs">
+        <thead><tr><th scope="col"></th><th scope="col">Kuvert</th><th scope="col">Notiz-Dienste mit Server</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Wo liegt die Nachricht?</th><td>Nur im Link</td><td>Auf dem Server, bis sie geöffnet wird</td></tr>
+          <tr><th scope="row">Verschlüsselung</th><td>Im Browser, AES-256-GCM</td><td>Je nach Dienst</td></tr>
+          <tr><th scope="row">Quelltext einsehbar</th><td>Ja, MIT-Lizenz</td><td>Je nach Dienst</td></tr>
+          <tr><th scope="row">Konto nötig</th><td>Nein</td><td>Meist nein</td></tr>
+          <tr><th scope="row">Löscht sich nach dem Lesen</th><td>Mit Kuvert Pro</td><td>Ja</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Und die Selbstzerstörung?</h2>
+    <p>Ehrlich gesagt: Ohne Server kann nichts gelöscht werden. Ein kostenloses Kuvert bleibt lesbar, solange jemand den Link und das Passwort hat. Deshalb gilt: immer ein Passwort setzen und es auf einem zweiten Weg weitergeben.</p>
+    <p>Wer eine Nachricht braucht, die sich nach dem ersten Öffnen löscht, nimmt <a class="inline" href="./pro.html">Kuvert Pro</a>. Dort liegt die Nachricht bis zum Öffnen auf dem Server, aber nur verschlüsselt. Der Schlüssel steht im Link und erreicht den Server nie. Dazu kommen eine Lesebestätigung und ein Ablaufdatum.</p>
+
+    <aside class="card envelope guide-cta">
+      <div>
+        <p class="guide-cta-t">Kuvert ausprobieren</p>
+        <p>Kostenlos, ohne Konto, ohne Server. Der Quelltext liegt offen auf GitHub.</p>
+      </div>
+      <a class="btn btn-primary" href="./app">Kuvert schreiben</a>
+    </aside>
+
+    <h2>Wann ist welcher Weg sinnvoll?</h2>
+    <ul>
+      <li><strong>Passwort oder Zugangsdaten an eine Person:</strong> kostenloses Kuvert mit Passwort zum Öffnen.</li>
+      <li><strong>Du willst wissen, ob die Nachricht angekommen ist:</strong> Kuvert Pro mit Lesebestätigung.</li>
+      <li><strong>Der Link könnte in fremde Hände geraten:</strong> Kuvert Pro. Wer zuerst öffnet, verbraucht die Nachricht, und der richtige Empfänger sieht „Bereits geöffnet“.</li>
+    </ul>
+
+    <section class="related" aria-labelledby="mehr">
+      <h2 id="mehr">Weiterlesen</h2>
+      <ul>
+        <li><a href="./passwort-sicher-verschicken.html">Passwort sicher verschicken</a><span>Warum E-Mail und Chat dafür schlecht sind und wie es mit zwei Kanälen sicher klappt.</span></li>
+        <li><a href="./selbstzerstoerende-nachricht.html">Selbstzerstörende Nachricht verschicken</a><span>Wie Einmal-Links funktionieren, wo ihre Grenzen liegen und wann sie sich lohnen.</span></li>
+      </ul>
+    </section>
+  </main>
+</div>
+<footer class="footer page">
+  <div class="wrap footer-in">
+    <div>
+      <a class="logo" href="./"><img class="logo-mark" src="./logo.svg" alt="" width="28" height="28">Kuvert</a>
+      <p>Versiegelt im Browser. Gespeichert nirgends.</p>
+    </div>
+    <nav class="footer-links" aria-label="Fußzeile">
+      <a href="./ratgeber.html">Ratgeber</a>
+      <a href="./pro.html">Kuvert Pro</a>
+      <a href="./teams.html">Kuvert Teams</a>
+      <a href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">GitHub</a>
+      <a href="./impressum.html">Impressum</a>
+      <a href="./datenschutz.html">Datenschutz</a>
+      <a href="./nutzungsbedingungen.html">Nutzungsbedingungen</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

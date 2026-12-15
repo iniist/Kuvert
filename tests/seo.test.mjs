@@ -8,8 +8,11 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (f) => readFileSync(path.join(root, f), "utf8");
 const strip = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const GUIDES = ["ratgeber.html", "passwort-sicher-verschicken.html", "selbstzerstoerende-nachricht.html", "privnote-alternative.html"];
 const PAGES = { "index.html": "https://kuvert.net/", "pro.html": "https://kuvert.net/pro.html",
                 "app.html": "https://kuvert.net/app", "teams.html": "https://kuvert.net/teams.html", "nutzungsbedingungen.html": "https://kuvert.net/nutzungsbedingungen.html", "impressum.html": "https://kuvert.net/impressum.html", "datenschutz.html": "https://kuvert.net/datenschutz.html" };
+
+for (const g of GUIDES) PAGES[g] = `https://kuvert.net/${g}`;
 
 for (const [file, url] of Object.entries(PAGES)) {
   test(`${file}: Titel, Beschreibung, Canonical`, () => {
@@ -19,7 +22,7 @@ for (const [file, url] of Object.entries(PAGES)) {
     const desc = s.match(/<meta name="description" content="([^"]+)"/)[1];
     assert.ok(desc.length >= 50 && desc.length <= 170, `Beschreibung ${desc.length} Zeichen`);
     assert.match(s, new RegExp(`<link rel="canonical" href="${url.replace(/[.]/g, "\\.")}">`));
-    assert.equal((s.match(/<h1[\s>]/g) || []).length >= 1, true);
+    assert.equal((s.match(/<h1[\s>]/g) || []).length, 1, "genau eine h1");
   });
 }
 
@@ -59,3 +62,14 @@ test("Web-App-Manifest und Icons", () => {
   assert.ok(existsSync(path.join(root, "sw.js")));
 });
 
+
+for (const file of GUIDES) {
+  test(`${file}: Ratgeber mit gültigem JSON-LD, Brotkrumen und Verlinkung`, () => {
+    const s = read(file);
+    const ld = JSON.parse(s.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.ok(ld["@graph"].some((g) => g["@type"] === "BreadcrumbList"));
+    assert.ok(read("index.html").includes('href="./ratgeber.html"'), "Startseite verlinkt den Ratgeber");
+    assert.ok(file === "ratgeber.html" || read("ratgeber.html").includes(`href="./${file}"`), "Übersicht verlinkt die Seite");
+    assert.match(s, /href="\.\/app"/, "führt zum Werkzeug");
+  });
+}
