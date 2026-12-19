@@ -82,11 +82,9 @@ function kv_action_create(PDO $db, array &$deferred): array
     $maxCt = kv_max_ciphertext_len();
     $body = kv_body($maxCt + 4096);
 
-    $licKey = (string)($_SERVER['HTTP_X_KUVERT_LICENSE'] ?? '');
-    if ($licKey === '') {
-        throw new KvError(402, 'license_required', 'Für Kuvert Pro wird ein Lizenzschlüssel benötigt.');
-    }
-    $lic = kv_license_check($db, $licKey, (string)($_SERVER['HTTP_X_KUVERT_ACTIVATION'] ?? '') ?: null);
+    // Einmal-Kuverts sind kostenlos: kein Lizenzschlüssel nötig.
+    // Gegen Missbrauch zählt ein Tageskontingent pro (gehashter) IP-Adresse.
+    $client = kv_hmac('client', kv_client_ip());
 
     $ct = kv_str($body, 'ciphertext', $maxCt);
     $bin = kv_b64url_decode($ct);
@@ -112,9 +110,9 @@ function kv_action_create(PDO $db, array &$deferred): array
         }
     }
 
-    $quota = (int)$c['limits']['daily_creates_per_license'];
+    $quota = (int)($c['limits']['daily_creates_per_ip'] ?? 50);
     if ($quota > 0) {
-        $used = kv_bump($db, kv_hmac('quota', $lic['hash'] . '|' . date('Y-m-d')), 86400 + 3600);
+        $used = kv_bump($db, kv_hmac('quota', $client . '|' . date('Y-m-d')), 86400 + 3600);
         if ($used > $quota) {
             throw new KvError(429, 'quota_exceeded', "Tageslimit erreicht ({$quota} Kuverts pro Tag).");
         }
@@ -128,7 +126,7 @@ function kv_action_create(PDO $db, array &$deferred): array
         VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, NULL, ?)');
     $st->execute([
         $id, $ct, $authHash, $statusHash, $hasPassword, 'waiting',
-        $email !== '' ? $email : null, $lic['hash'], $now, $expires,
+        $email !== '' ? $email : null, '', $now, $expires,   // license_hash: leer, wird nicht mehr gebraucht
         $expires + (int)$c['limits']['status_retention'],
     ]);
 

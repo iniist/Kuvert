@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Datenschutz — Kuvert</title>
 <script>(function(){try{var s=localStorage.getItem("kuvert-theme");document.documentElement.setAttribute("data-theme",s||"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
-<meta name="description" content="Datenschutzerklärung von Kuvert: Was gespeichert wird (in der kostenlosen Version nichts), Kuvert Pro, Hosting und deine Rechte.">
+<meta name="description" content="Datenschutzerklärung von Kuvert: Was gespeichert wird (bei Link-Kuverts nichts), Einmal-Kuverts, Hosting und deine Rechte.">
 <link rel="canonical" href="https://kuvert.net/datenschutz.html">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -35,7 +35,7 @@
     <p class="lead">Stand: November 2026</p>
 
     <div class="highlight">
-      <p><strong>Kurz gesagt:</strong> Die kostenlose Version von Kuvert speichert nichts: Deine Inhalte werden im Browser verarbeitet und stecken ausschließlich im Link, den du selbst teilst. Bei <strong>Kuvert Pro</strong> liegt deine Nachricht bis zum ersten Öffnen auf dem Server, aber nur Ende-zu-Ende verschlüsselt. Den Schlüssel kennt nur der Link, nicht der Server. Es gibt keine Konten, keine Cookies, kein Tracking und keine Analyse-Werkzeuge.</p>
+      <p><strong>Kurz gesagt:</strong> Link-Kuverts speichern nichts: Deine Inhalte werden im Browser verarbeitet und stecken ausschließlich im Link, den du selbst teilst. Bei <strong>Einmal-Kuverts</strong> liegt deine Nachricht bis zum ersten Öffnen auf dem Server, aber nur Ende-zu-Ende verschlüsselt. Den Schlüssel kennt nur der Link, nicht der Server. Es gibt keine Konten, keine Cookies, kein Tracking und keine Analyse-Werkzeuge.</p>
     </div>
 
     <h2>1. Verantwortlicher</h2>
@@ -46,29 +46,23 @@
       <p>E-Mail: <a class="inline" href="mailto:info@iniist.com">info@iniist.com</a></p>
     </div>
 
-    <h2>2. Kostenlose Version: Wie die Anwendung mit deinen Inhalten umgeht</h2>
+    <h2>2. Link-Kuverts: Wie die Anwendung mit deinen Inhalten umgeht</h2>
     <p>Kuvert verschlüsselt bzw. kodiert die von dir eingegebene Nachricht direkt in deinem Browser. Das Ergebnis wird im Adress-Fragment (dem Teil hinter <span class="muted">#</span>) des Links abgelegt. Dieses Fragment wird vom Browser technisch <strong>nicht an den Server übertragen</strong>. Es findet keine Speicherung deiner Inhalte statt – weder bei mir noch beim Hoster. Was mit dem Link geschieht, bestimmst allein du, indem du ihn weitergibst.</p>
 
-    <h2>3. Kuvert Pro (kostenpflichtige Variante)</h2>
-    <!-- TODO vor Livegang: Abschnitt rechtlich prüfen lassen; Anschrift des Zahlungsanbieters ergänzen. -->
-    <p>Bei Kuvert Pro wird die Nachricht ebenfalls in deinem Browser verschlüsselt (AES-GCM, 256 Bit). Der Schlüssel steht nur im Adress-Fragment des Links und wird <strong>nie an den Server übertragen</strong>. Auf dem Server (bei STRATO, siehe Hosting) werden gespeichert:</p>
+    <h2>3. Einmal-Kuverts</h2>
+    <p>Bei Einmal-Kuverts wird die Nachricht ebenfalls in deinem Browser verschlüsselt (AES-GCM, 256 Bit). Der Schlüssel steht nur im Adress-Fragment des Links und wird <strong>nie an den Server übertragen</strong>. Auf dem Server (bei STRATO, siehe Hosting) werden gespeichert:</p>
     <ul>
       <li>der verschlüsselte Inhalt (für uns nicht lesbar),</li>
       <li>Prüfwerte (Hashes), mit denen der Server das Abholen und den Status-Link prüft,</li>
       <li>Erstell-, Ablauf- und ggf. Öffnungszeitpunkt sowie die Zahl falscher Passwort-Eingaben,</li>
-      <li>auf Wunsch deine E-Mail-Adresse für die Benachrichtigung „Dein Kuvert wurde geöffnet“,</li>
-      <li>ein Hash deines Lizenzschlüssels (nicht der Schlüssel selbst), um Missbrauch zu begrenzen.</li>
+      <li>auf Wunsch deine E-Mail-Adresse für die Benachrichtigung „Dein Kuvert wurde geöffnet“.</li>
     </ul>
     <p><strong>Löschung:</strong> Der verschlüsselte Inhalt und die E-Mail-Adresse werden gelöscht, sobald die Nachricht geöffnet, zurückgezogen, nach zu vielen Fehlversuchen vernichtet wird oder abläuft (spätestens nach 30 Tagen). Danach bleibt für höchstens 7 Tage nur der Zustand („geöffnet am …“) abrufbar, dann wird auch dieser Datensatz gelöscht. Die E-Mail-Adresse verwenden wir ausschließlich für diese eine Benachrichtigung.</p>
-    <p><strong>Missbrauchsschutz:</strong> Zur Begrenzung von Anfragen speichern wir kurzzeitig (höchstens 10 Minuten) einen verschlüsselten Hash deiner IP-Adresse zusammen mit einem Zähler. Die IP-Adresse selbst wird von der Anwendung nicht gespeichert.</p>
-    <p><strong>Lizenz und Bezahlung:</strong> Der Kauf einer Lizenz wird über den Zahlungsdienstleister Polar (polar.sh) abgewickelt, der als Verkäufer (Merchant of Record) auftritt. Die dafür nötigen Daten (z. B. Name, E-Mail, Zahlungsdaten) gibst du direkt bei Polar ein; es gilt dessen Datenschutzerklärung. Zur Prüfung deines Lizenzschlüssels übermittelt unser Server den Schlüssel an Polar.</p>
-    <p class="muted">Rechtsgrundlage ist die Erfüllung des Vertrags über Kuvert Pro (Art. 6 Abs. 1 lit. b DSGVO); für die E-Mail-Benachrichtigung deine Einwilligung durch Angabe der Adresse (Art. 6 Abs. 1 lit. a DSGVO); für den Missbrauchsschutz unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    <p><strong>Missbrauchsschutz:</strong> Zur Begrenzung von Anfragen speichern wir kurzzeitig einen verschlüsselten Hash deiner IP-Adresse zusammen mit einem Zähler: für die Anfragen höchstens 10 Minuten, für das Tageskontingent an Einmal-Kuverts höchstens 25 Stunden. Die IP-Adresse selbst wird von der Anwendung nicht gespeichert.</p>
+    <p class="muted">Rechtsgrundlage ist die Bereitstellung der von dir genutzten Funktion (Art. 6 Abs. 1 lit. b DSGVO); für die E-Mail-Benachrichtigung deine Einwilligung durch Angabe der Adresse (Art. 6 Abs. 1 lit. a DSGVO); für den Missbrauchsschutz unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
-    <h2>4. Anfragen für Kuvert Teams</h2>
-    <p>Wenn du über das Formular auf <a class="inline" href="./teams.html">kuvert.net/teams.html</a> eine Anfrage stellst, verarbeiten wir die Angaben (Name, Unternehmen, E-Mail-Adresse, Teamgröße und deine Nachricht), um die Anfrage zu beantworten und dir ein Angebot zu machen. Die Angaben werden per E-Mail an uns übermittelt und nicht in der Datenbank von Kuvert gespeichert. Wir löschen sie, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten bestehen (etwa bei einem anschließenden Vertrag).</p>
-    <p class="muted">Rechtsgrundlage ist die Durchführung vorvertraglicher Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO) und deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit widerrufen kannst. Zur Abwehr von Missbrauch zählen wir Anfragen kurzzeitig pro gehashter IP-Adresse (siehe Abschnitt 3).</p>
 
-    <h2>5. Hosting</h2>
+    <h2>4. Hosting</h2>
     <p>Diese Website wird bei einem Dienstleister in Deutschland gehostet:</p>
     <div class="card">
       <p>STRATO GmbH</p>
@@ -77,7 +71,7 @@
     </div>
     <p class="muted">Beim Aufruf der Seite verarbeitet der Hoster automatisch technische Verbindungsdaten (siehe Server-Logfiles). Der Hoster betreibt die Server in Deutschland und ist als Auftragsverarbeiter auf Grundlage eines Auftragsverarbeitungsvertrags (Art. 28 DSGVO) tätig. Rechtsgrundlage ist das berechtigte Interesse an einem sicheren und stabilen Betrieb der Website (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
-    <h2>6. Server-Logfiles</h2>
+    <h2>5. Server-Logfiles</h2>
     <p>Der Hoster erhebt und speichert automatisch Informationen in sogenannten Server-Logfiles, die dein Browser übermittelt. Dies sind in der Regel:</p>
     <ul>
       <li>IP-Adresse</li>
@@ -88,19 +82,19 @@
     </ul>
     <p class="muted">Diese Daten dienen der Auslieferung der Seite, der Stabilität und der Sicherheit (z. B. Abwehr von Angriffen). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Die Speicherdauer richtet sich nach den Vorgaben des Hosters.</p>
 
-    <h2>7. Keine Cookies, kein Tracking</h2>
-    <p>Diese Website setzt <strong>keine Cookies</strong>, nutzt den lokalen Speicher deines Browsers (localStorage) nur für technisch notwendige Komfortfunktionen (gewähltes Farbschema; bei Kuvert Pro dein Lizenzschlüssel und die Liste deiner gesendeten Kuverts ohne Inhalte, die du jederzeit löschen kannst), bindet keine Analyse- oder Werbedienste ein und verwendet keine Tracking-Technologien. Ein Cookie-Banner ist daher nicht erforderlich.</p>
+    <h2>6. Keine Cookies, kein Tracking</h2>
+    <p>Diese Website setzt <strong>keine Cookies</strong>, nutzt den lokalen Speicher deines Browsers (localStorage) nur für technisch notwendige Komfortfunktionen (gewähltes Farbschema; bei Einmal-Kuverts die Liste deiner gesendeten Kuverts ohne Inhalte, die du jederzeit löschen kannst), bindet keine Analyse- oder Werbedienste ein und verwendet keine Tracking-Technologien. Ein Cookie-Banner ist daher nicht erforderlich.</p>
 
-    <h2>8. Schriften und Skripte</h2>
+    <h2>7. Schriften und Skripte</h2>
     <p>Schriftarten und die zur QR-Code-Erzeugung genutzte Programmbibliothek werden <strong>lokal vom selben Server</strong> ausgeliefert. Es werden keine Inhalte von Drittanbietern (z. B. Google Fonts oder Content Delivery Networks) nachgeladen. Es werden dadurch keine Daten an Dritte übertragen.</p>
 
-    <h2>9. Verschlüsselte Übertragung</h2>
+    <h2>8. Verschlüsselte Übertragung</h2>
     <p class="muted">Die Seite wird über eine verschlüsselte HTTPS-Verbindung (SSL/TLS) ausgeliefert.</p>
 
-    <h2>10. Deine Rechte</h2>
+    <h2>9. Deine Rechte</h2>
     <p>Dir stehen nach der DSGVO folgende Rechte zu: Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21). Wende dich dazu an die oben genannte Kontaktadresse.</p>
 
-    <h2>11. Beschwerderecht</h2>
+    <h2>10. Beschwerderecht</h2>
     <p class="muted">Du hast das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Zuständig ist u. a. der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg (LfDI BW).</p>
   </main>
 </div>
@@ -112,7 +106,7 @@
     </div>
     <nav class="footer-links" aria-label="Fußzeile">
       <a href="./">Kuvert</a>
-      <a href="./pro.html">Kuvert Pro</a>
+      <a href="./pro.html">Einmal-Kuvert</a>
       <a href="./ratgeber.html">Ratgeber</a>
       <a href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">GitHub</a>
       <a href="./impressum.html">Impressum</a>

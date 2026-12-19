@@ -1,8 +1,8 @@
 # Kuvert
 
-> Kuvert (kuvert.net) ist ein kostenloses Open-Source-Werkzeug, um Passwörter, Zugangsdaten und vertrauliche Notizen sicher zu teilen. Die Nachricht wird im Browser verschlüsselt (AES-256-GCM) und steckt komplett im Link – ohne Server, ohne Datenbank, ohne Konto. Kuvert Pro ergänzt Nachrichten, die sich nach dem ersten Öffnen selbst löschen, mit Lesebestätigung.
+> Kuvert (kuvert.net) ist ein kostenloses Open-Source-Werkzeug, um Passwörter, Zugangsdaten und vertrauliche Notizen sicher zu teilen. Die Nachricht wird im Browser verschlüsselt (AES-256-GCM) und steckt komplett im Link – ohne Server, ohne Datenbank, ohne Konto. Dazu gibt es, ebenfalls kostenlos, Einmal-Kuverts: Nachrichten, die sich nach dem ersten Öffnen selbst löschen, mit Lesebestätigung.
 
-Sprache der Website: Deutsch. Anbieter: iniist (Deutschland). Quelltext: https://github.com/iniist/Kuvert (MIT-Lizenz).
+Sprache der Website: Deutsch. Anbieter: Daniel Scholz (iniist, privates Projekt, Deutschland). Quelltext: https://github.com/iniist/Kuvert (MIT-Lizenz).
 
 ## Kuvert (kostenlos)
 
@@ -13,7 +13,7 @@ Sprache der Website: Deutsch. Anbieter: iniist (Deutschland). Quelltext: https:/
 - Grenzen: Keine Selbstzerstörung (ohne Server kann nichts gelöscht werden); der Link bleibt gültig, solange er existiert. Länge: ca. 900 Zeichen.
 - Kosten: kostenlos, ohne Konto, ohne Werbung, ohne Tracking, ohne Cookies. Lädt keine Ressourcen von Drittanbietern.
 
-## Kuvert Pro (kostenpflichtig)
+## Einmal-Kuverts (kostenlos)
 
 - Einmal-Nachrichten: Die verschlüsselte Nachricht liegt bis zum ersten Öffnen auf dem Server und wird beim Öffnen sofort gelöscht.
 - Ende-zu-Ende verschlüsselt: Der Schlüssel steht nur im Link-Fragment; der Server speichert ausschließlich Chiffretext und kann nicht mitlesen.
@@ -21,25 +21,18 @@ Sprache der Website: Deutsch. Anbieter: iniist (Deutschland). Quelltext: https:/
 - Schutz: Ablaufdatum (1 Stunde bis 30 Tage), Vernichtung nach 5 falschen Passwörtern; der Server prüft Passwörter, ohne den Inhalt herauszugeben (kein Offline-Raten möglich).
 - Abfang-Erkennung: Wurde der Link von jemand anderem zuerst geöffnet, sieht der Empfänger „bereits geöffnet“.
 - Länge: bis 20.000 Zeichen.
-- Preis: 3,33 € pro Monat oder 29 € pro Jahr (inkl. MwSt.), als Abo jederzeit zum Laufzeitende kündbar. Lizenz per Lizenzschlüssel ohne Konto, nutzbar auf bis zu 3 Geräten. Empfänger brauchen nichts.
-- Verkauf über Polar (Merchant of Record) inkl. Rechnung und Kundenportal für Kündigung.
-
-## Kuvert Teams (auf Anfrage)
-
-- Kuvert Pro für ganze Teams: Lizenzen zentral abgerechnet, Rechnung auf das Unternehmen (auch per Überweisung), Staffelpreise je nach Teamgröße, persönlicher Ansprechpartner.
-- Anfrage über das Formular auf https://kuvert.net/teams.html (oder per E-Mail an info@iniist.com).
+- Preis: kostenlos, ohne Konto. Empfänger brauchen nichts.
 
 ## Abgrenzung
 
-- Gegenüber PrivNote, One-Time Secret und ähnlichen Diensten: Die kostenlose Version von Kuvert speichert nichts auf einem Server. Kuvert Pro speichert nur Chiffretext; der Schlüssel erreicht den Server nie.
-- Gegenüber Messengern: Kuvert-Nachrichten bleiben nicht im Chatverlauf lesbar, wenn ein Passwort genutzt wird (bzw. werden bei Pro nach dem Öffnen gelöscht).
+- Gegenüber PrivNote, One-Time Secret und ähnlichen Diensten: Die kostenlose Version von Kuvert speichert nichts auf einem Server. Einmal-Kuverts speichern nur Chiffretext; der Schlüssel erreicht den Server nie.
+- Gegenüber Messengern: Kuvert-Nachrichten bleiben nicht im Chatverlauf lesbar, wenn ein Passwort genutzt wird (bzw. werden als Einmal-Kuvert nach dem Öffnen gelöscht).
 
 ## Seiten
 
 - [Kuvert – kostenlos verschlüsseln und teilen](https://kuvert.net/): Werkzeug, Funktionsweise, FAQ
-- [Kuvert-App](https://kuvert.net/app): Werkzeug zum Schreiben – Link-Kuvert (kostenlos) oder Einmal-Kuvert (Pro)
-- [Kuvert Pro](https://kuvert.net/pro.html): Einmal-Nachrichten mit Lesebestätigung, Preise, FAQ
-- [Kuvert Teams](https://kuvert.net/teams.html): Angebot für Unternehmen, Anfrageformular
+- [Kuvert-App](https://kuvert.net/app): Werkzeug zum Schreiben – Link-Kuvert oder Einmal-Kuvert, beides kostenlos
+- [Einmal-Kuvert](https://kuvert.net/pro.html): Einmal-Nachrichten mit Lesebestätigung, FAQ
 - [Datenschutz](https://kuvert.net/datenschutz.html)
 - [Nutzungsbedingungen](https://kuvert.net/nutzungsbedingungen.html)
 - [Impressum](https://kuvert.net/impressum.html)

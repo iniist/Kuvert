@@ -69,6 +69,7 @@ function kv_defaults(): array
             'default_ttl'               => 86400,
             'max_attempts'              => 5,
             'daily_creates_per_license' => 200,
+            'daily_creates_per_ip'      => 50,   // Einmal-Kuverts pro IP und Tag (kostenlos, gegen Missbrauch)
             'status_retention'          => 604800,  // wie lange "gelesen am …" abrufbar bleibt
         ],
         'rate' => [   // Anfragen pro IP und 10 Minuten

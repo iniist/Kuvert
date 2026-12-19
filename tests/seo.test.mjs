@@ -10,7 +10,7 @@ const read = (f) => readFileSync(path.join(root, f), "utf8");
 const strip = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 const GUIDES = ["ratgeber.html", "passwort-sicher-verschicken.html", "selbstzerstoerende-nachricht.html", "privnote-alternative.html"];
 const PAGES = { "index.html": "https://kuvert.net/", "pro.html": "https://kuvert.net/pro.html",
-                "app.html": "https://kuvert.net/app", "teams.html": "https://kuvert.net/teams.html", "nutzungsbedingungen.html": "https://kuvert.net/nutzungsbedingungen.html", "impressum.html": "https://kuvert.net/impressum.html", "datenschutz.html": "https://kuvert.net/datenschutz.html" };
+                "app.html": "https://kuvert.net/app", "nutzungsbedingungen.html": "https://kuvert.net/nutzungsbedingungen.html", "impressum.html": "https://kuvert.net/impressum.html", "datenschutz.html": "https://kuvert.net/datenschutz.html" };
 
 for (const g of GUIDES) PAGES[g] = `https://kuvert.net/${g}`;
 
