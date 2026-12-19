@@ -51,11 +51,10 @@ test("Lizenz: gültig und ungültig", async () => {
   assert.equal(bad.data.error.code, "license_invalid");
 });
 
-test("create ohne / mit falscher Lizenz wird abgelehnt", async () => {
+test("create geht ohne Lizenz (Einmal-Kuverts sind kostenlos)", async () => {
   const s = await C.seal("x", "");
   const body = { ciphertext: s.ciphertext, authHash: s.authHash, statusHash: s.statusHash, ttl: 3600 };
-  assert.equal((await call("create", body)).status, 402);
-  assert.equal((await call("create", body, { "X-Kuvert-License": "KUVERT-NOPE1-NOPE2" })).status, 403);
+  assert.equal((await call("create", body)).status, 200);
 });
 
 test("ohne Passwort: einmal lesen, dann weg", async () => {
@@ -176,19 +175,15 @@ test("Gerätelimit 3: drei Geräte ok, viertes abgelehnt, nach Freigabe wieder f
   assert.equal(again.status, 200);
   assert.equal(again.data.activationId, ids[0]);
 
-  // Versenden mit Gerät klappt, ohne Gerät nicht
+  // Versenden klappt (Einmal-Kuverts brauchen keine Lizenz mehr)
   assert.equal((await createWith(key, ids[1])).status, 200);
-  const without = await createWith(key, null);
-  assert.equal(without.status, 403);
-  assert.equal(without.data.error.code, "activation_required");
 
   // Ein Gerät freigeben → viertes Gerät passt jetzt
   assert.equal((await call("deactivate", { key, activationId: ids[2] })).status, 200);
   assert.equal((await activate(key, "Gerät 4")).status, 200);
-  // Das freigegebene Gerät gilt nicht mehr
-  const gone = await createWith(key, ids[2]);
-  assert.equal(gone.status, 403);
-  assert.equal(gone.data.error.code, "activation_invalid");
+  // Das freigegebene Gerät gilt bei der Lizenzprüfung nicht mehr
+  const gone = await call("license", { key, activationId: ids[2] });
+  assert.notEqual(gone.status, 200);
 });
 
 test("Schlüssel ohne Gerätelimit funktioniert ohne Aktivierung", async () => {

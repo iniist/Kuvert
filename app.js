@@ -1,4 +1,4 @@
-/* Kuvert – App (app.html): ein Werkzeug für Link-Kuverts (kostenlos) und Einmal-Kuverts (Pro).
+/* Kuvert – App (app.html): ein Werkzeug für Link-Kuverts und Einmal-Kuverts, beides kostenlos.
    Bausteine: free-crypto.js (KuvertFree), pro-crypto.js (KuvertCrypto), pro-core.js (KuvertPro). */
 (function () {
   "use strict";
@@ -24,7 +24,7 @@
     mode = m === "pro" && proAvailable ? "pro" : "free";
     if (save) P.store.set(P.LS.mode, mode);
     document.querySelectorAll(".mode button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === mode)));
-    const hasLic = !!P.license.key();
+    const hasLic = true;   // Einmal-Kuverts sind kostenlos, keine Lizenz nötig
     const max = mode === "pro" ? cfg.maxMessageChars : F.MAX_CHARS;
     $("msg").maxLength = max;
     $("proOpts").hidden = !(mode === "pro" && hasLic);
@@ -61,8 +61,8 @@
     $("licOn").hidden = !on; $("licOff").hidden = on;
     $("licDisplay").textContent = P.license.display();
     $("licChip").classList.toggle("on", on);
-    $("licChipText").textContent = on ? "Pro aktiv" : (proAvailable ? "Kostenlos" : "Kostenlos");
-    $("licBox").hidden = !proAvailable;
+    $("licChipText").textContent = "Kostenlos";
+    $("licBox").hidden = true;
     setMode(mode);
   }
   async function activate(key, quiet) {
@@ -106,7 +106,6 @@
         current = null;
         showResult(HOME + "#" + blob, pw, false);
       } else {
-        if (!P.license.key()) { focusLicense(); return; }
         const email = cfg.mail ? $("notifyEmail").value.trim() : "";
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note("Diese E-Mail-Adresse sieht nicht gültig aus.", "err"); $("notifyEmail").focus(); return; }
         $("sealTxt").textContent = "Verschlüssele …";
@@ -114,13 +113,7 @@
         $("sealTxt").textContent = "Lade hoch …";
         const payload = { ciphertext: sealed.ciphertext, authHash: sealed.authHash, statusHash: sealed.statusHash,
                           hasPassword: sealed.hasPassword, ttl: Number($("ttl").value), notifyEmail: email };
-        let res;
-        try { res = await P.api("create", payload, P.license.key()); }
-        catch (e) {
-          if (e.code !== "activation_required" && e.code !== "activation_invalid") throw e;
-          if (!(await activate(P.license.key(), true))) throw Object.assign(new Error($("licNote").textContent || e.message), { status: 403 });
-          res = await P.api("create", payload, P.license.key());
-        }
+        const res = await P.api("create", payload);
         current = { id: res.id, st: sealed.statusToken, c: res.createdAt, e: res.expiresAt, n: !!res.notify, s: "waiting" };
         P.sent.upsert(current);
         renderSent();
@@ -294,30 +287,21 @@
 
     // Startzustand sofort (ohne auf den Server zu warten)
     const params = new URLSearchParams(location.search);
-    const wanted = params.get("mode") || P.store.get(P.LS.mode) || (P.license.key() ? "pro" : "free");
+    const wanted = params.get("mode") || P.store.get(P.LS.mode) || "free";
     renderLicense(); setMode("free"); renderCount();
 
     // Server-Einstellungen für Pro
     try {
       cfg = Object.assign(cfg, await P.api("config"));
-      proAvailable = !!(cfg.launched || params.has("preview"));
+      proAvailable = true;
     } catch (e) { proAvailable = false; }
     const proBtn = document.querySelector('.mode button[data-mode="pro"]');
     proBtn.querySelector(".sub").textContent = proAvailable ? "Danach gelöscht, du erfährst, wann" : "Gerade nicht verfügbar";
     const sel = $("ttl"); sel.innerHTML = "";
     cfg.ttlOptions.forEach((s) => { const o = document.createElement("option"); o.value = String(s); o.textContent = P.ttlLabel(s); if (s === cfg.defaultTtl) o.selected = true; sel.appendChild(o); });
     $("mailWrap").hidden = !cfg.mail;
-    if (cfg.buyUrl) { $("buyLink").href = cfg.buyUrl; $("lockBuy").href = cfg.buyUrl; }
-    if (cfg.manageUrl) { $("manageLink").href = cfg.manageUrl; $("manageLink").hidden = false; }
     renderLicense(); setMode(wanted); renderSent();
 
-    // Rückkehr vom Kauf: bedanken und zum Schlüsselfeld führen
-    if (params.has("checkout_id")) {
-      try { params.delete("checkout_id"); history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : "")); } catch (e) {}
-      if (!P.license.key()) { licNote("Danke für deinen Kauf! Deinen Lizenzschlüssel findest du in der Bestätigungs-E-Mail. Gib ihn hier ein.", "ok"); setMode("pro"); focusLicense(); }
-      else P.toast("Danke für deinen Kauf!");
-    }
-    if (proAvailable && P.license.key()) activate(P.license.key(), true);
     if (proAvailable) {
       pollAll(); setInterval(pollAll, 15000);
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pollAll(); });

@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kuvert Pro – Selbstzerstörende Nachrichten mit Lesebestätigung</title>
-<meta name="description" content="Ende-zu-Ende verschlüsselte Einmal-Nachrichten, die sich nach dem Öffnen selbst löschen. Mit Lesebestätigung und Ablaufdatum. Ab 3,33 € im Monat.">
+<title>Einmal-Kuvert – Selbstzerstörende Nachrichten mit Lesebestätigung</title>
+<meta name="description" content="Ende-zu-Ende verschlüsselte Einmal-Nachrichten, die sich nach dem Öffnen selbst löschen. Mit Lesebestätigung und Ablaufdatum. Kostenlos.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://kuvert.net/pro.html">
 <link rel="alternate" hreflang="de" href="https://kuvert.net/pro.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kuvert">
-<meta property="og:title" content="Kuvert Pro – Einmal lesen, dann weg">
+<meta property="og:title" content="Einmal-Kuvert – Einmal lesen, dann weg">
 <meta property="og:description" content="Ende-zu-Ende verschlüsselt. Löscht sich nach dem Lesen. Mit Lesebestätigung.">
 <meta property="og:url" content="https://kuvert.net/pro.html">
 <meta property="og:image" content="https://kuvert.net/og-image.png">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./kuvert.css">
 <style>
-  /* ---------- Pro: Zeitstrahl-Illustration ---------- */
+  /* ---------- Einmal-Kuvert: Zeitstrahl-Illustration ---------- */
   .life{padding:30px}
   .life-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
   .life-head span{font-weight:520;font-size:20px}
@@ -81,50 +81,24 @@
   {
    "@type": "WebApplication",
    "@id": "https://kuvert.net/pro.html#app",
-   "name": "Kuvert Pro",
+   "name": "Kuvert Einmal-Kuvert",
    "url": "https://kuvert.net/pro.html",
    "inLanguage": "de-DE",
    "description": "Ende-zu-Ende verschlüsselte Einmal-Nachrichten, die sich nach dem ersten Öffnen selbst löschen. Mit Lesebestätigung, Ablaufdatum und Passwortschutz.",
    "applicationCategory": "SecurityApplication",
    "operatingSystem": "Alle (Webbrowser)",
-   "offers": [
-    {
-     "@type": "Offer",
-     "name": "Kuvert Pro monatlich",
-     "price": "3.33",
-     "priceCurrency": "EUR",
-     "url": "https://kuvert.net/pro.html",
-     "priceSpecification": {
-      "@type": "UnitPriceSpecification",
-      "price": "3.33",
-      "priceCurrency": "EUR",
-      "billingDuration": "P1M",
-      "unitCode": "MON"
-     }
-    },
-    {
-     "@type": "Offer",
-     "name": "Kuvert Pro jährlich",
-     "price": "29.00",
-     "priceCurrency": "EUR",
-     "url": "https://kuvert.net/pro.html",
-     "priceSpecification": {
-      "@type": "UnitPriceSpecification",
-      "price": "29.00",
-      "priceCurrency": "EUR",
-      "billingDuration": "P1Y",
-      "unitCode": "ANN"
-     }
-    }
-   ],
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+   },
    "featureList": [
     "Selbstzerstörung nach dem ersten Öffnen",
     "Lesebestätigung per Status-Link, Browser oder E-Mail",
     "Ende-zu-Ende-Verschlüsselung",
     "Vernichtung nach 5 falschen Passwörtern",
     "Ablaufdatum 1 Stunde bis 30 Tage",
-    "Bis 20.000 Zeichen",
-    "Lizenz für bis zu 3 Geräte"
+    "Bis 20.000 Zeichen"
    ],
    "isPartOf": {
     "@id": "https://kuvert.net/#website"
@@ -179,10 +153,10 @@
     },
     {
      "@type": "Question",
-     "name": "Wie funktioniert die Lizenz?",
+     "name": "Was kostet das?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Du kaufst ein Monats- oder Jahresabo und bekommst einen Lizenzschlüssel, den du einmal eingibst. Ein Konto gibt es nicht. Das Abo verlängert sich automatisch und ist jederzeit zum Ende der Laufzeit kündbar. Ein Schlüssel funktioniert auf bis zu 3 Geräten. Ein Gerät gibst du frei, indem du dort „Von diesem Gerät entfernen“ klickst oder es im Kundenportal löschst. Dort findest du auch Kündigung, Rechnungen und deinen Schlüssel."
+      "text": "Nichts. Einmal-Kuverts sind kostenlos, ohne Konto und ohne Werbung."
      }
     }
    ]
@@ -198,12 +172,12 @@
   <div class="wrap nav-in">
     <a class="logo" href="./" aria-label="Kuvert Startseite">
       <img class="logo-mark" src="./logo.svg" alt="" width="32" height="32">
-      Kuvert <span class="tag">Pro</span>
+      Kuvert <span class="tag">Einmal</span>
     </a>
     <nav class="nav-links" aria-label="Hauptnavigation">
       <a class="nl hide-sm menu-only" href="#wie">So geht's</a>
       <a class="nl hide-sm" href="#faq">FAQ</a>
-      <a class="nl" href="./">Kostenlos</a>
+      <a class="nl" href="./">Startseite</a>
       <a class="nav-cta" href="./app"><span class="cta-long">Kuvert schreiben</span><span class="cta-short">Schreiben</span></a>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Farbschema wechseln"></button>
     </nav>
@@ -250,28 +224,28 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="badge" id="heroBadge">Bald verfügbar</span>
+        <span class="badge ok" id="heroBadge">Kostenlos</span>
         <h1>Einmal lesen.<br>Dann weg.</h1>
-        <p class="lede">Kuvert Pro löscht deine Nachricht nach dem ersten Öffnen und <strong>sagt dir, wann sie gelesen wurde</strong>. Verschlüsselt im Browser, der Server sieht nur Chiffretext.</p>
+        <p class="lede">Ein Einmal-Kuvert löscht deine Nachricht nach dem ersten Öffnen und <strong>sagt dir, wann sie gelesen wurde</strong>. Verschlüsselt im Browser, der Server sieht nur Chiffretext.</p>
         <ul class="perks">
           <li><span class="n">01</span><div><b>Selbstzerstörung</b><span>Nach dem ersten Öffnen gelöscht, auch auf dem Server.</span></div></li>
           <li><span class="n">02</span><div><b>Lesebestätigung</b><span>Du erfährst, wann deine Nachricht geöffnet wurde.</span></div></li>
           <li><span class="n">03</span><div><b>Ende-zu-Ende verschlüsselt</b><span>Der Server sieht nur Chiffretext, nie den Schlüssel.</span></div></li>
         </ul>
         <div class="soon-box" id="heroSoon">
-          <a class="btn btn-primary" href="./">Bis dahin kostenlos nutzen</a>
-          <a class="btn btn-ghost" href="#wie">So funktioniert Pro</a>
-          <p>Kuvert Pro startet in Kürze. Die kostenlose Version bleibt, wie sie ist.</p>
+          <a class="btn btn-primary" href="./app?mode=pro">Einmal-Kuvert schreiben</a>
+          <a class="btn btn-ghost" href="#wie">So funktioniert es</a>
+          <p>Kostenlos, ohne Konto, ohne Werbung.</p>
         </div>
         <div class="soon-box" id="heroLive" hidden>
-          <a class="btn btn-primary" id="planBuy" href="./app?mode=pro">Pro kaufen</a>
-          <a class="btn btn-ghost" id="planApp" href="./app?mode=pro">Schlüssel eingeben</a>
-          <p><span class="price-line"><span id="planPrice"></span> <small>inkl. MwSt.</small></span><br><small style="color:var(--text-3);font-size:15px">Abo, verlängert sich automatisch, jederzeit zum Laufzeitende kündbar. Es gelten die <a class="link" href="./nutzungsbedingungen.html">Nutzungsbedingungen</a>.</small><br>Für Teams? <a class="link" href="./teams.html">Kuvert Teams auf Anfrage</a></p>
+          <a class="btn btn-primary" id="planBuy" href="./app?mode=pro">Einmal-Kuvert schreiben</a>
+          <a class="btn btn-ghost" id="planApp" href="./app?mode=pro" hidden>Zur App</a>
+          <p>Kostenlos, ohne Konto, ohne Werbung.</p>
         </div>
       </div>
 
       <div class="card envelope life" aria-hidden="true">
-        <div class="life-head"><span>Lebenslauf eines Kuverts</span><span class="badge muted">Pro</span></div>
+        <div class="life-head"><span>Lebenslauf eines Kuverts</span><span class="badge muted">Einmal</span></div>
         <ol class="tl">
           <li class="a"><span class="d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg></span><div><b>Versiegelt im Browser</b><small>Nur Chiffretext geht an den Server</small></div><time>14:02</time></li>
           <li class="a"><span class="d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></svg></span><div><b>Link verschickt</b><small>Der Schlüssel steckt nur im Link</small></div><time>14:03</time></li>
@@ -287,7 +261,7 @@
   <section class="section" id="wie">
     <div class="wrap">
       <div class="sec-head">
-        <div class="kicker">So funktioniert Pro</div>
+        <div class="kicker">So funktioniert es</div>
         <h2>Der Server bewahrt auf, ohne mitzulesen.</h2>
       </div>
       <div class="steps">
@@ -302,9 +276,9 @@
   <section class="section" id="faq">
     <div class="wrap faq-grid">
       <div class="sec-head">
-        <div class="kicker">Fragen zu Pro</div>
+        <div class="kicker">Fragen zum Einmal-Kuvert</div>
         <h2>Kurz erklärt.</h2>
-        <p>Empfänger brauchen nichts: kein Konto, keine Lizenz. Öffnen ist immer kostenlos.</p>
+        <p>Weder Absender noch Empfänger brauchen ein Konto. Schreiben und Öffnen sind kostenlos.</p>
       </div>
       <div class="faq">
         <details open><summary>Kann der Server meine Nachricht lesen?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
@@ -317,8 +291,8 @@
           <div class="ans">Der Server prüft das Passwort, ohne den Inhalt herauszugeben. Nach <strong>5 Fehlversuchen</strong> wird die Nachricht vernichtet. Durchprobieren am eigenen Rechner ist unmöglich.</div></details>
         <details><summary>Öffnen Link-Vorschauen in WhatsApp oder Slack die Nachricht?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Nein. Abgeholt wird erst, wenn der Empfänger aktiv auf <strong>„Öffnen“</strong> klickt.</div></details>
-        <details><summary>Wie funktioniert die Lizenz?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-          <div class="ans">Du kaufst ein Monats- oder Jahresabo und bekommst einen Lizenzschlüssel, den du einmal eingibst. Ein Konto gibt es nicht. Das Abo verlängert sich automatisch und ist jederzeit zum Ende der Laufzeit kündbar. Ein Schlüssel funktioniert auf <strong>bis zu 3 Geräten</strong>. Ein Gerät gibst du frei, indem du dort „Von diesem Gerät entfernen“ klickst oder es im Kundenportal löschst. Dort findest du auch Kündigung, Rechnungen und deinen Schlüssel.</div></details>
+        <details><summary>Was kostet das?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <div class="ans"><strong>Nichts.</strong> Einmal-Kuverts sind kostenlos, ohne Konto und ohne Werbung.</div></details>
       </div>
     </div>
   </section>
@@ -331,7 +305,7 @@
       <p>Einmal gelesen. Dann nirgends.</p>
     </div>
     <nav class="footer-links" aria-label="Fußzeile">
-      <a href="./">Kostenlose Version</a>
+      <a href="./">Link-Kuvert</a>
       <a href="./ratgeber.html">Ratgeber</a>
       <a href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">GitHub</a>
       <a href="./impressum.html">Impressum</a>

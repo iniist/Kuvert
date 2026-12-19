@@ -18,23 +18,11 @@
   const $ = (id) => document.getElementById(id);
   const { fmt, api, copy, toast, note } = P;
 
-  /* ---------------- Erklärseite: Kauf-Knopf, Preis, Status ---------------- */
+  /* ---------------- Erklärseite ---------------- */
   async function initMarketing() {
-    let cfg = {};
-    try { cfg = await api("config"); } catch (e) { cfg = { launched: false }; }
-    const live = !!(cfg.launched || new URLSearchParams(location.search).has("preview"));
-    $("heroSoon").hidden = live;
-    $("heroLive").hidden = !live;
-    $("heroBadge").textContent = live ? "Jetzt verfügbar" : "Bald verfügbar";
-    $("heroBadge").classList.toggle("ok", live);
-    if (!live) return;
-    if (cfg.priceLabel) $("planPrice").textContent = cfg.priceLabel;
-    if (P.license.key()) {
-      $("planBuy").textContent = "Zur App"; $("planBuy").href = "./app?mode=pro";
-      $("planApp").hidden = true;
-    } else if (cfg.buyUrl) {
-      $("planBuy").href = cfg.buyUrl;
-    }
+    // Einmal-Kuverts sind kostenlos: kein Kauf, keine Lizenz.
+    $("heroSoon").hidden = false;
+    $("heroLive").hidden = true;
   }
 
   /* ---------------- recipient & status card ---------------- */

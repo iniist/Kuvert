@@ -48,12 +48,11 @@ Du kannst das selbst prüfen: Öffne den Netzwerk-Tab deines Browsers und beobac
 ```
 index.html        Startseite: Erklärung, Werkzeug zum Ausprobieren, Empfänger-Ansicht für Link-Kuverts (#0…/#1…)
 home.js           Logik der Startseite
-app.html, app.js  Die App (kuvert.net/app): Link-Kuvert (kostenlos) und Einmal-Kuvert (Pro) in einem Werkzeug
+app.html, app.js  Die App (kuvert.net/app): Link-Kuvert und Einmal-Kuvert in einem Werkzeug
 free-crypto.js    Verschlüsselung der kostenlosen Link-Kuverts (AES-GCM, PBKDF2)
-pro.html, pro.js  Kuvert Pro: Erklärung & Kauf, Empfänger- (#p1…) und Status-Ansicht (#s1…)
+pro.html, pro.js  Einmal-Kuvert: Erklärung, Empfänger- (#p1…) und Status-Ansicht (#s1…)
 pro-crypto.js     Verschlüsselung der Einmal-Kuverts (Web Crypto, HKDF)
 pro-core.js       Gemeinsam für App und Pro-Seite: Server-API, Lizenz/Gerät, „Deine Kuverts“
-teams.html/.js    Kuvert Teams: Anfrageformular
 site.js           Gemeinsam: Farbschema, Navigation, Handy-Menü, Einblenden
 kuvert.css        Design-System für alle Seiten
 fonts.css, fonts/ Lokale Schriften (Geist, Geist Mono, Instrument Serif)
@@ -67,10 +66,10 @@ tests/            API-, SEO- und Browser-Tests (wird nicht hochgeladen)
 
 ---
 
-## Kuvert Pro
+## Einmal-Kuverts
 
-Die kostenpflichtige Variante mit **Selbstzerstörung nach dem Lesen** und **Lesebestätigung**.
-Die kostenlose Version bleibt unverändert serverlos.
+Die Variante mit **Selbstzerstörung nach dem Lesen** und **Lesebestätigung**, ebenfalls kostenlos (Tageskontingent pro IP gegen Missbrauch, `limits.daily_creates_per_ip`).
+Link-Kuverts bleiben unverändert serverlos. Die Lizenz-Logik (Polar) ist noch im Code, wird aber nicht mehr gebraucht.
 
 ### Wie es funktioniert
 

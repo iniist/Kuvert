@@ -48,7 +48,7 @@
     });
     var here = location.pathname.replace(/\/$/, "/index.html").split("/").pop();
     var sub = document.createElement("div"); sub.className = "menu-sub";
-    [["teams.html", "Kuvert Teams"], ["impressum.html", "Impressum"], ["datenschutz.html", "Datenschutz"], ["nutzungsbedingungen.html", "Nutzungsbedingungen"]]
+    [["impressum.html", "Impressum"], ["datenschutz.html", "Datenschutz"], ["nutzungsbedingungen.html", "Nutzungsbedingungen"]]
       .forEach(function (p) {
         if (p[0] === here) return;
         var a = document.createElement("a"); a.href = "/" + p[0]; a.textContent = p[1]; sub.appendChild(a);

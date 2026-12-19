@@ -85,7 +85,7 @@ return [
     //     'ttl_options'               => [3600, 86400, 604800, 2592000],
     //     'default_ttl'               => 86400,
     //     'max_attempts'              => 5,
-    //     'daily_creates_per_license' => 200,
+    //     'daily_creates_per_ip'      => 50,
     //     'status_retention'          => 604800,
     // ],
 ];

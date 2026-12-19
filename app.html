@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Kuvert-App – Nachricht verschlüsseln und als Link teilen</title>
-<meta name="description" content="Die Kuvert-App: Nachricht schreiben, im Browser verschlüsseln und als Link teilen. Kostenlos als Link-Kuvert oder mit Kuvert Pro als Einmal-Kuvert mit Lesebestätigung.">
+<meta name="description" content="Die Kuvert-App: Nachricht schreiben, im Browser verschlüsseln und als Link teilen. Als Link-Kuvert oder als Einmal-Kuvert mit Lesebestätigung, beides kostenlos.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://kuvert.net/app">
 <meta property="og:type" content="website">
@@ -178,7 +178,7 @@
     </a>
     <nav class="nav-links" aria-label="Hauptnavigation">
       <a class="nl" href="./">Startseite</a>
-      <a class="nl" href="./pro.html">Kuvert Pro</a>
+      <a class="nl" href="./pro.html">Einmal-Kuvert</a>
       <a class="nl" href="./#faq">Hilfe</a>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Farbschema wechseln"></button>
     </nav>
@@ -200,7 +200,7 @@
       <div class="label mode-q" id="modeQ">Wie oft darf man es öffnen?</div>
       <div class="mode" role="radiogroup" aria-labelledby="modeQ">
         <button type="button" role="radio" data-mode="free" aria-checked="true"><b>Beliebig oft</b><span class="sub">Kostenlos · ohne Server</span></button>
-        <button type="button" role="radio" data-mode="pro" aria-checked="false"><b>Nur einmal <span class="tag">Pro</span></b><span class="sub">Danach gelöscht, du erfährst, wann</span></button>
+        <button type="button" role="radio" data-mode="pro" aria-checked="false"><b>Nur einmal</b><span class="sub">Danach gelöscht, du erfährst, wann</span></button>
       </div>
 
       <div class="field">
@@ -235,9 +235,9 @@
       </div>
 
       <div class="pro-lock" id="proLock" hidden>
-        <p><b style="color:var(--text);font-weight:560">Einmal-Kuverts gehören zu Kuvert Pro.</b> Sie löschen sich nach dem ersten Öffnen und melden dir, wann gelesen wurde.</p>
+        <p><b style="color:var(--text);font-weight:560">Einmal-Kuverts sind kostenlos.</b> Sie löschen sich nach dem ersten Öffnen und melden dir, wann gelesen wurde.</p>
         <div class="row">
-          <a class="btn btn-primary btn-sm" id="lockBuy" href="./pro.html">Pro holen</a>
+          <a class="btn btn-primary btn-sm" id="lockBuy" href="./pro.html">Mehr erfahren</a>
           <button class="btn btn-ghost btn-sm" id="lockKey" type="button">Ich habe einen Schlüssel</button>
         </div>
       </div>
@@ -290,7 +290,7 @@
         </div>
       </section>
 
-      <section class="card lic-box" id="licBox">
+      <section class="card lic-box" id="licBox" hidden>
         <h3>Kuvert Pro</h3>
         <div class="lic-on" id="licOn" hidden>
           <span><b>✓ Pro aktiv</b> · <span class="mono" id="licDisplay"></span></span>
@@ -304,7 +304,7 @@
             <input class="input" id="licKey" type="text" placeholder="Lizenzschlüssel eingeben" spellcheck="false" autocapitalize="characters" aria-label="Lizenzschlüssel">
             <button class="btn btn-ghost btn-sm" id="licBtn" type="submit">Freischalten</button>
           </form>
-          <div class="links"><a class="link" id="buyLink" href="./pro.html">Pro holen →</a><a class="link" href="./teams.html">Für Teams</a></div>
+          <div class="links"><a class="link" id="buyLink" href="./pro.html">Mehr erfahren →</a></div>
         </div>
         <p class="note" id="licNote"></p>
         <p class="lic-terms">Mit der Freischaltung gelten die <a class="link" href="./nutzungsbedingungen.html">Nutzungsbedingungen</a>.</p>
@@ -324,7 +324,7 @@
     <a href="./impressum.html">Impressum</a>
     <a href="./datenschutz.html">Datenschutz</a>
     <a href="./nutzungsbedingungen.html">Nutzungsbedingungen</a>
-    <a href="./pro.html">Kuvert Pro</a>
+    <a href="./pro.html">Einmal-Kuvert</a>
     <a href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Quelltext</a>
   </div>
 </footer>

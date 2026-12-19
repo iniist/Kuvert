@@ -58,16 +58,12 @@ inject(index, [
 pro = ROOT / "pro.html"
 inject(pro, [
     ORG,
-    {"@type": "WebApplication", "@id": f"{SITE}/pro.html#app", "name": "Kuvert Pro", "url": f"{SITE}/pro.html", "inLanguage": "de-DE",
+    {"@type": "WebApplication", "@id": f"{SITE}/pro.html#app", "name": "Kuvert Einmal-Kuvert", "url": f"{SITE}/pro.html", "inLanguage": "de-DE",
      "description": "Ende-zu-Ende verschlüsselte Einmal-Nachrichten, die sich nach dem ersten Öffnen selbst löschen. Mit Lesebestätigung, Ablaufdatum und Passwortschutz.",
      "applicationCategory": "SecurityApplication", "operatingSystem": "Alle (Webbrowser)",
-     "offers": [
-         {"@type": "Offer", "name": "Kuvert Pro monatlich", "price": "3.33", "priceCurrency": "EUR", "url": f"{SITE}/pro.html",
-          "priceSpecification": {"@type": "UnitPriceSpecification", "price": "3.33", "priceCurrency": "EUR", "billingDuration": "P1M", "unitCode": "MON"}},
-         {"@type": "Offer", "name": "Kuvert Pro jährlich", "price": "29.00", "priceCurrency": "EUR", "url": f"{SITE}/pro.html",
-          "priceSpecification": {"@type": "UnitPriceSpecification", "price": "29.00", "priceCurrency": "EUR", "billingDuration": "P1Y", "unitCode": "ANN"}}],
+     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
      "featureList": ["Selbstzerstörung nach dem ersten Öffnen", "Lesebestätigung per Status-Link, Browser oder E-Mail", "Ende-zu-Ende-Verschlüsselung",
-                     "Vernichtung nach 5 falschen Passwörtern", "Ablaufdatum 1 Stunde bis 30 Tage", "Bis 20.000 Zeichen", "Lizenz für bis zu 3 Geräte"],
+                     "Vernichtung nach 5 falschen Passwörtern", "Ablaufdatum 1 Stunde bis 30 Tage", "Bis 20.000 Zeichen"],
      "isPartOf": {"@id": f"{SITE}/#website"}, "publisher": {"@id": f"{SITE}/#org"}},
     faq(pro.read_text(encoding="utf-8")),
 ])
