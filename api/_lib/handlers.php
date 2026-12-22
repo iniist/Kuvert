@@ -3,7 +3,9 @@
  * API-Aktionen. Aufruf: api/index.php?a=<aktion>
  *
  *   GET  config   öffentliche Einstellungen für die App
- *   POST create   {ciphertext, authHash, statusHash, hasPassword, ttl}
+ *   POST create   {ciphertext, authHash, statusHash, hasPassword, ttl, notifyEmail?, notifyToken?}
+ *   POST mailcode   {email}                                    Bestätigungscode an die Adresse schicken (mail.php)
+ *   POST mailverify {email, code, expires, signature}          Code prüfen → Token für notifyEmail
  *   POST peek     {id}                                         Zustand für Empfänger (ohne zu öffnen)
  *   POST read     {id, token, claim?}                          einmal abholen (claim: Zufallswert dieses Browsers)
  *   POST ack      {id, claim}                                  Empfang bestätigen → Chiffretext sofort gelöscht
@@ -25,6 +27,8 @@ function kv_routes(): array
         'ack'     => ['POST', 'kv_action_ack'],
         'status'  => ['POST', 'kv_action_status'],
         'revoke'  => ['POST', 'kv_action_revoke'],
+        'mailcode'   => ['POST', 'kv_action_mailcode'],
+        'mailverify' => ['POST', 'kv_action_mailverify'],
     ];
 }
 
@@ -34,7 +38,7 @@ function kv_action_config(PDO $db, array &$deferred): array
     $c = kv_config();
     return [
         'version'         => 1,
-        'mail'            => false,   // E-Mail-Meldung abgeschaltet (ließ sich für Mails an Fremde missbrauchen)
+        'mail'            => kv_mail_enabled(),
         'maxMessageChars' => (int)$c['limits']['max_message_chars'],
         'ttlOptions'      => array_values(array_map('intval', $c['limits']['ttl_options'])),
         'defaultTtl'      => (int)$c['limits']['default_ttl'],
@@ -68,6 +72,16 @@ function kv_action_create(PDO $db, array &$deferred): array
         throw new KvError(400, 'bad_ttl', 'Ungültige Gültigkeitsdauer.');
     }
 
+    // Meldung nur an bestätigte Adressen, sonst ließen sich Mails an Fremde auslösen.
+    $email = trim(kv_str($body, 'notifyEmail', 254));
+    if ($email !== '') {
+        kv_require_mail();
+        $email = kv_mail_address($email);
+        if (!kv_mail_token_valid($email, kv_str($body, 'notifyToken', 128))) {
+            throw new KvError(403, 'mail_unverified', 'Bitte bestätige deine E-Mail-Adresse noch einmal.');
+        }
+    }
+
     $quota = (int)($c['limits']['daily_creates_per_ip'] ?? 50);
     if ($quota > 0) {
         $used = kv_bump($db, kv_hmac('quota', $client . '|' . date('Y-m-d')), 86400 + 3600);
@@ -84,11 +98,11 @@ function kv_action_create(PDO $db, array &$deferred): array
         VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, NULL, ?)');
     $st->execute([
         $id, $ct, $authHash, $statusHash, $hasPassword, 'waiting',
-        null, '', $now, $expires,   // notify_email und license_hash: nicht mehr gebraucht
+        $email !== '' ? $email : null, '', $now, $expires,   // license_hash: nicht mehr gebraucht
         $expires + (int)$c['limits']['status_retention'],
     ]);
 
-    return ['id' => $id, 'createdAt' => $now, 'expiresAt' => $expires, 'notify' => false];
+    return ['id' => $id, 'createdAt' => $now, 'expiresAt' => $expires, 'notify' => $email !== ''];
 }
 
 /** @return array<string,mixed>|null */
@@ -180,7 +194,7 @@ function kv_read_locked(PDO $db, string $id, string $tokenHash, ?string $claimHa
         return new KvError(410, 'gone', 'Diese Nachricht ist nicht mehr verfügbar.', ['status' => kv_public_state($row)]);
     }
 
-    $email = (string)($row['notify_email'] ?? '');   // nur noch bei Kuverts von vor dem 22.12.2026
+    $email = (string)($row['notify_email'] ?? '');
     $purge = $now + (int)$limits['status_retention'];
 
     if (!$rightToken) {

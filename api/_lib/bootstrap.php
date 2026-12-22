@@ -54,6 +54,9 @@ function kv_defaults(): array
             'max_attempts'              => 5,
             'daily_creates_per_ip'      => 50,   // Einmal-Kuverts pro IP und Tag (kostenlos, gegen Missbrauch)
             'status_retention'          => 604800,  // wie lange "gelesen am …" abrufbar bleibt
+            'mail_codes_per_address'    => 3,       // Bestätigungscodes pro Adresse und Tag (schützt Fremde vor Mailflut)
+            'mail_codes_per_day'        => 200,     // Bestätigungscodes insgesamt pro Tag (schützt den Ruf des Postfachs)
+            'mail_token_days'           => 180,     // so lange gilt eine bestätigte Adresse in einem Browser
             'claim_seconds'             => 600,     // so lange kann derselbe Browser nach einem Verbindungsabbruch erneut abholen
         ],
         'rate' => [   // Anfragen pro IP und 10 Minuten
@@ -62,6 +65,8 @@ function kv_defaults(): array
             'read'    => 30,
             'status'  => 300,
             'revoke'  => 60,
+            'mailcode'   => 5,
+            'mailverify' => 20,
         ],
         'trust_proxy_header' => '',  // z. B. 'HTTP_X_FORWARDED_FOR', nur wenn ein vertrauenswürdiger Proxy davor sitzt
     ];

@@ -63,6 +63,46 @@
     return out.slice(0, 4).join("") + "-" + out.slice(4, 8).join("") + "-" + out.slice(8).join("");
   }
 
+  /* ---------------- Meldung per E-Mail ----------------
+     Die Adresse wird einmal per Code bestätigt. Danach liegt sie mit einem Token nur in diesem Browser. */
+  const mail = {
+    get() { try { const m = JSON.parse(P.store.get(P.LS.mail) || "null"); return m && m.email && m.token ? m : null; } catch (e) { return null; } },
+    pending: null,
+  };
+  const mailNote = (msg, kind) => P.note($("mailNote"), msg, kind);
+  function renderMail() {
+    const m = mail.get(), on = $("mailOn").checked;
+    $("mailWrap").hidden = !cfg.mail;
+    $("mailTo").textContent = m ? " (an " + m.email + ")" : "";
+    $("mailSet").hidden = !on || !!m;
+    $("mailStep2").hidden = !mail.pending;
+    $("mailSend").textContent = mail.pending ? "Neuer Code" : "Code schicken";
+    $("mailForget").hidden = !m;
+  }
+  function forgetMail() { P.store.del(P.LS.mail); mail.pending = null; $("mailOn").checked = false; mailNote("", ""); renderMail(); }
+  async function mailStep(btn, fn) {
+    btn.disabled = true; mailNote("", ""); note("", "");
+    try { await fn(); } catch (e) { mailNote(e.message, "err"); if (e.code === "code_expired") { mail.pending = null; renderMail(); } }
+    finally { btn.disabled = false; }
+  }
+  const sendMailCode = () => mailStep($("mailSend"), async () => {
+    const email = $("mailAddr").value.trim();
+    if (!email) { $("mailAddr").focus(); throw new Error("Bitte trag deine E-Mail-Adresse ein."); }
+    const r = await P.api("mailcode", { email });
+    mail.pending = { email, expires: r.expires, signature: r.signature };
+    $("mailCode").value = ""; renderMail();
+    mailNote("Code ist unterwegs. Schau auch im Spam-Ordner nach.", "ok");
+    $("mailCode").focus();
+  });
+  const checkMailCode = () => mailStep($("mailCheck"), async () => {
+    const code = $("mailCode").value.replace(/\D/g, "");
+    if (code.length !== 6) { $("mailCode").focus(); throw new Error("Der Code hat 6 Ziffern."); }
+    const p = mail.pending, r = await P.api("mailverify", { email: p.email, code, expires: p.expires, signature: p.signature });
+    P.store.set(P.LS.mail, JSON.stringify({ email: p.email, token: r.token }));
+    mail.pending = null; renderMail(); P.toast("E-Mail-Adresse bestätigt");
+    $("mailOn").focus();
+  });
+
   /* ---------------- Versiegeln ---------------- */
   async function seal() {
     if (busy) return;
@@ -70,6 +110,8 @@
     if (!text.trim()) { note("Schreib zuerst eine Nachricht.", "err"); $("msg").focus(); return; }
     if (!F.SECURE) { note("Verschlüsselung im Browser nicht verfügbar. Bitte die Seite über https:// öffnen.", "err"); return; }
     if (tooLong()) { note(tooLong(), "err"); $("msg").focus(); return; }
+    const notify = mode === "pro" && cfg.mail && $("mailOn").checked;
+    if (notify && !mail.get()) { note("Bestätige zuerst deine E-Mail-Adresse oder nimm das Häkchen bei der E-Mail-Meldung weg.", "err"); $(mail.pending ? "mailCode" : "mailAddr").focus(); return; }
     busy = true; $("sealBtn").disabled = true; note("", "");
     try {
       if (mode === "free") {
@@ -84,6 +126,7 @@
         $("sealTxt").textContent = "Lade hoch …";
         const payload = { ciphertext: sealed.ciphertext, authHash: sealed.authHash, statusHash: sealed.statusHash,
                           hasPassword: sealed.hasPassword, ttl: Number($("ttl").value) };
+        if (notify) { const m = mail.get(); payload.notifyEmail = m.email; payload.notifyToken = m.token; }
         const res = await P.api("create", payload);
         current = { id: res.id, st: sealed.statusToken, c: res.createdAt, e: res.expiresAt, n: !!res.notify, s: "waiting" };
         P.sent.upsert(current);
@@ -92,6 +135,7 @@
       }
       $("msg").value = ""; $("pw").value = ""; renderCount(); renderPwNote();
     } catch (e) {
+      if (e.code === "mail_unverified") { forgetMail(); $("mailOn").checked = true; renderMail(); }
       note(e.message === "subtle-unavailable" ? "Verschlüsselung im Browser nicht verfügbar." : e.message, "err");
     } finally {
       busy = false; setMode(mode);
@@ -273,6 +317,12 @@
     $("sheetBackdrop").addEventListener("click", closeSheet);
     mqMobile.addEventListener("change", closeSheet);   // z. B. Tablet gedreht: Blatt wird zur normalen Karte
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+    $("mailOn").addEventListener("change", () => { note("", ""); renderMail(); if (!$("mailSet").hidden) $(mail.pending ? "mailCode" : "mailAddr").focus(); });
+    $("mailSend").addEventListener("click", sendMailCode);
+    $("mailCheck").addEventListener("click", checkMailCode);
+    $("mailAddr").addEventListener("keydown", (e) => { if (e.key === "Enter") sendMailCode(); });
+    $("mailCode").addEventListener("keydown", (e) => { if (e.key === "Enter") checkMailCode(); });
+    $("mailForget").addEventListener("click", forgetMail);
     const nb = $("browserNotify");
     nb.checked = P.store.get(P.LS.notify) === "1" && "Notification" in window && Notification.permission === "granted";
     nb.addEventListener("change", async () => {
@@ -298,7 +348,7 @@
     proBtn.querySelector(".sub").textContent = proAvailable ? "Danach gelöscht, du erfährst, wann" : "Gerade nicht verfügbar";
     const sel = $("ttl"); sel.innerHTML = "";
     cfg.ttlOptions.forEach((s) => { const o = document.createElement("option"); o.value = String(s); o.textContent = P.ttlLabel(s); if (s === cfg.defaultTtl) o.selected = true; sel.appendChild(o); });
-    setMode(wanted); renderSent();
+    setMode(wanted); renderSent(); renderMail();
 
     if (proAvailable) {
       pollAll(); setInterval(pollIfDue, POLL_MS);
