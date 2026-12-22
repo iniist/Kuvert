@@ -23,26 +23,38 @@
   function setMode(m, save) {
     mode = m === "pro" && proAvailable ? "pro" : "free";
     if (save) P.store.set(P.LS.mode, mode);
-    document.querySelectorAll(".mode button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === mode)));
+    document.querySelectorAll(".mode button").forEach((b) => {
+      const on = b.dataset.mode === mode;
+      b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
+    });
     const hasLic = true;   // Einmal-Kuverts sind kostenlos, keine Lizenz nötig
     const max = mode === "pro" ? cfg.maxMessageChars : F.MAX_CHARS;
     $("msg").maxLength = max;
     $("proOpts").hidden = !(mode === "pro" && hasLic);
     $("proLock").hidden = !(mode === "pro" && !hasLic);
-    $("sealTxt").textContent = mode === "pro" ? "Versiegeln & hochladen" : "Versiegeln & Link erstellen";
     $("sealBtn").disabled = mode === "pro" && !hasLic;
-    $("actionHint").textContent = mode === "pro" ? "Ende-zu-Ende verschlüsselt · löscht sich nach dem Lesen" : "Verschlüsselt, bevor etwas dein Gerät verlässt";
     $("pwHint").textContent = mode === "pro" ? "optional, zusätzlicher Schutz" : "empfohlen";
-    renderPwNote(); renderCount(); note("", "");
+    renderPwNote(); renderCount();
   }
   function renderCount() {
     const n = $("msg").value.length, max = $("msg").maxLength;
     $("count").textContent = n.toLocaleString("de-DE") + " / " + max.toLocaleString("de-DE");
     $("count").style.color = n > max * 0.9 ? "var(--accent)" : "";
   }
+  /* maxlength greift nur beim Tippen, nicht wenn man mit langem Text die Art wechselt. */
+  function tooLong() {
+    const n = $("msg").value.length, max = $("msg").maxLength;
+    if (n <= max) return "";
+    const num = (x) => x.toLocaleString("de-DE");
+    return "Zu lang: " + num(n) + " von " + num(max) + " Zeichen. " + (mode === "free" ? "Kürze den Text oder wähle oben „Nur einmal“." : "Kürze den Text.");
+  }
   function renderPwNote() {
     const has = !!$("pw").value, el = $("pwNote");
     $("pwWrap").classList.toggle("on", has);
+    // Ehrlich bleiben: Ein Link-Kuvert ohne Passwort ist nur kodiert, nicht verschlüsselt.
+    $("sealTxt").textContent = mode === "pro" ? "Versiegeln & hochladen" : has ? "Versiegeln & Link erstellen" : "Link ohne Schutz erstellen";
+    $("actionHint").textContent = mode === "pro" ? "Ende-zu-Ende verschlüsselt · löscht sich nach dem Lesen"
+      : has ? "Verschlüsselt, bevor etwas dein Gerät verlässt" : "Ohne Passwort nicht verschlüsselt, nur kodiert";
     if (mode === "pro") { el.textContent = has ? "Der Empfänger braucht zusätzlich dieses Passwort." : "Auch ohne Passwort: nur einmal lesbar, Ende-zu-Ende verschlüsselt."; el.className = "field-note ok"; }
     else { el.textContent = has ? "Verschlüsselt. Nur mit diesem Passwort lesbar." : "Empfohlen. Ohne Passwort kann jeder mit dem Link mitlesen."; el.className = "field-note " + (has ? "ok" : "warn"); }
   }
@@ -97,6 +109,7 @@
     const text = $("msg").value, pw = $("pw").value;
     if (!text.trim()) { note("Schreib zuerst eine Nachricht.", "err"); $("msg").focus(); return; }
     if (!F.SECURE) { note("Verschlüsselung im Browser nicht verfügbar. Bitte die Seite über https:// öffnen.", "err"); return; }
+    if (tooLong()) { note(tooLong(), "err"); $("msg").focus(); return; }
     busy = true; $("sealBtn").disabled = true; note("", "");
     try {
       if (mode === "free") {
@@ -135,7 +148,8 @@
     $("linkLen").textContent = link.length.toLocaleString("de-DE") + " Zeichen";
     $("resultTitle").textContent = isPro ? "Einmal-Kuvert bereit" : "Kuvert bereit";
     $("resultSub").textContent = isPro ? "Lässt sich genau einmal öffnen." : (pw ? "Mit Passwort verschlüsselt." : "Ohne Passwort – nur kodiert.");
-    const seal = $("resultSeal"); seal.classList.remove("press"); void seal.offsetWidth; seal.classList.add("on", "press");
+    const seal = $("resultSeal"); seal.classList.remove("press"); void seal.offsetWidth; seal.classList.add("press");
+    seal.classList.toggle("on", isPro || !!pw);
     $("pwRemind").hidden = !pw; $("pwShow").textContent = pw || "";
     $("proStatus").hidden = !isPro;
     if (isPro) renderLive({ state: "waiting", expiresAt: current.e });
@@ -147,7 +161,7 @@
     $("shareBtn").className = "btn " + (shareFirst ? "btn-primary" : "btn-ghost");
     $("copyBtn").className = "btn " + (shareFirst ? "btn-ghost" : "btn-primary");
     $("copyBtn").querySelector("span").textContent = "Link kopieren";
-    if (link.length > 1900) note("Sehr langer Link: Manche Apps kürzen ihn. Für lange Texte ist ein Einmal-Kuvert besser.", "err");
+    $("longNote").hidden = link.length <= 1900;
     openSheet();
     if (!mqMobile.matches) P.copy(link).then((ok) => { if (ok) { markCopied(); P.toast(pw ? "Link kopiert. Passwort separat schicken!" : "Link kopiert"); } });
   }
@@ -159,8 +173,24 @@
     const d = P.describe(st);
     $("liveDot").className = "sdot " + d.cls; $("liveText").textContent = d.text;
   }
-  function openSheet() { if (mqMobile.matches) { $("resultCard").classList.add("show"); $("sheetBackdrop").classList.add("show"); } }
-  function closeSheet() { $("resultCard").classList.remove("show"); $("sheetBackdrop").classList.remove("show"); }
+  /* Handy: Ergebnis als Dialog von unten. Alles dahinter ist solange nicht bedienbar (inert). */
+  const behindSheet = () => document.querySelectorAll("header.nav, .app-head, .app-compose, #sentSec, .app-foot");
+  function openSheet() {
+    if (!mqMobile.matches) return;
+    const card = $("resultCard");
+    card.classList.add("show"); $("sheetBackdrop").classList.add("show");
+    card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "resultTitle");
+    behindSheet().forEach((el) => { el.inert = true; });
+    $("resultTitle").focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    const card = $("resultCard");
+    if (!card.classList.contains("show")) return;
+    card.classList.remove("show"); $("sheetBackdrop").classList.remove("show");
+    ["role", "aria-modal", "aria-labelledby"].forEach((a) => card.removeAttribute(a));
+    behindSheet().forEach((el) => { el.inert = false; });
+    $("sealBtn").focus({ preventScroll: true });
+  }
   function newKuvert() {
     closeSheet(); current = null; lastLink = ""; lastPw = "";
     $("resultFull").hidden = true; $("resultEmpty").hidden = false; note("", "");
@@ -200,12 +230,23 @@
     renderSent();
     if (current && current.id === id) renderLive(st);
   }
-  let polling = false;
+  /* Status abfragen, höchstens 10 Kuverts pro Runde (reihum). Je mehr offen sind, desto seltener:
+     so bleibt die App immer weit unter der Grenze des Servers. */
+  const POLL_BATCH = 10, POLL_MS = 15000, POLL_MS_PER_ITEM = 5000;
+  let polling = false, pollFrom = 0, lastPoll = 0;
+  const waiting = () => P.sent.load().filter((x) => x.s === "waiting");
+  function pollIfDue() {
+    const wait = Math.max(POLL_MS, Math.min(waiting().length, POLL_BATCH) * POLL_MS_PER_ITEM);
+    if (Date.now() - lastPoll >= wait - 500) pollAll();
+  }
   async function pollAll() {
     if (polling || document.visibilityState !== "visible") return;
-    polling = true;
+    polling = true; lastPoll = Date.now();
     try {
-      for (const item of P.sent.load().filter((x) => x.s === "waiting").slice(0, 10)) {
+      const open = waiting(), from = pollFrom < open.length ? pollFrom : 0;
+      const batch = open.slice(from, from + POLL_BATCH);
+      pollFrom = from + batch.length;
+      for (const item of batch) {
         try { applyStatus(item.id, await P.api("status", { id: item.id, statusToken: item.st })); }
         catch (e) { if (e.status === 403) applyStatus(item.id, { state: "unknown" }); }
       }
@@ -233,9 +274,20 @@
     initInstall();
     // Bedienelemente
     document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => {
-      if (b.dataset.mode === "pro" && !proAvailable) { P.toast("Kuvert Pro ist gerade nicht verfügbar."); return; }
-      setMode(b.dataset.mode, true); $("msg").focus();
+      if (b.dataset.mode === "pro" && !proAvailable) { P.toast("Einmal-Kuverts sind gerade nicht verfügbar."); return; }
+      note("", ""); setMode(b.dataset.mode, true);
+      if (tooLong()) note(tooLong(), "err");
+      if (!viaKeys) $("msg").focus();
     }));
+    // Auswahl verhält sich wie echte Radio-Knöpfe: Pfeiltasten wechseln
+    let viaKeys = false;
+    document.querySelector(".mode").addEventListener("keydown", (e) => {
+      if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+      e.preventDefault();
+      const other = document.querySelector('.mode button[data-mode="' + (mode === "pro" ? "free" : "pro") + '"]');
+      viaKeys = true; other.click(); viaKeys = false;
+      document.querySelector('.mode button[aria-checked="true"]').focus();
+    });
     $("msg").addEventListener("input", () => { renderCount(); if ($("formNote").classList.contains("err")) note("", ""); });
     $("msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); seal(); } });
     $("pw").addEventListener("input", renderPwNote);
@@ -262,6 +314,7 @@
     $("newBtn").addEventListener("click", newKuvert);
     $("sheetClose").addEventListener("click", closeSheet);
     $("sheetBackdrop").addEventListener("click", closeSheet);
+    mqMobile.addEventListener("change", closeSheet);   // z. B. Tablet gedreht: Blatt wird zur normalen Karte
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
     $("lockKey").addEventListener("click", focusLicense);
     $("licForm").addEventListener("submit", (ev) => {
@@ -303,8 +356,8 @@
     renderLicense(); setMode(wanted); renderSent();
 
     if (proAvailable) {
-      pollAll(); setInterval(pollAll, 15000);
-      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pollAll(); });
+      pollAll(); setInterval(pollIfDue, POLL_MS);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pollIfDue(); });
     }
     if (!mqMobile.matches) $("msg").focus();
   }

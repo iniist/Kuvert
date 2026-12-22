@@ -62,6 +62,7 @@
     const sealed = !!el.pass.value;
     el.seal.classList.toggle("on", sealed); el.chip.classList.toggle("on", sealed); el.passWrap.classList.toggle("on", sealed);
     el.stateTxt.textContent = sealed ? "Versiegelt" : "Offen";
+    $("fragState").textContent = sealed ? "verschlüsselt" : "ohne Passwort nur kodiert";
     el.passNote.textContent = sealed ? "Verschlüsselt. Nur mit diesem Passwort lesbar." : "Empfohlen. Ohne Passwort kann jeder mit dem Link mitlesen.";
     el.passNote.className = "field-note " + (sealed ? "ok" : "warn");
     if (sealed && prevSealed === false) { el.seal.classList.remove("press"); void el.seal.offsetWidth; el.seal.classList.add("press"); }

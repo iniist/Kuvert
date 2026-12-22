@@ -11,6 +11,7 @@ expect() {   # expect <Status> <Pfad>
 for p in / /app /pro.html /ratgeber.html /impressum.html /datenschutz.html /nutzungsbedingungen.html /sw.js '/api/index.php?a=config'; do expect 200 "$p"; done
 for p in /api/config.php /api/_lib/bootstrap.php /api/_data/.htaccess /api/_cli/cleanup.php; do expect 403 "$p"; done
 expect 301 /teams.html
+expect 404 /teams.js
 got=$(curl -sS -m 20 -o /dev/null -w '%{redirect_url}' "${BASE/https:/http:}/pro.html")
 if [ "$got" = "$BASE/pro.html" ]; then echo "ok   http → https"; else echo "::error::http leitet nicht auf https um ($got)"; fail=1; fi
 exit $fail

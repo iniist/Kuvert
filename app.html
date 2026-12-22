@@ -79,7 +79,9 @@
   .result-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
   .result-top h2{font-size:24px;font-weight:520;letter-spacing:-.01em;line-height:1.15}
   .result-top p{font-size:15px;color:var(--text-3)}
+  .result-top h2:focus{outline:0}
   .result .out{margin-top:0}
+  .long-note{margin-top:12px;font-size:16px;color:var(--text-2);border-left:3px solid var(--accent);padding:2px 0 2px 12px}
   .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
   .r-actions .btn{min-height:46px;font-size:17px}
   .r-actions .btn.wide{grid-column:1/-1}
@@ -145,7 +147,7 @@
       padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:sheet .25s cubic-bezier(.2,.8,.2,1)}
     .result-card.show::before{content:"";display:block;height:5px;margin:-22px -22px 18px;background:repeating-linear-gradient(-45deg,var(--wax) 0 10px,transparent 10px 20px,var(--air) 20px 30px,transparent 30px 40px);opacity:.55}
     .sheet-backdrop.show{display:block;position:fixed;inset:0;z-index:65;background:rgba(31,28,23,.45)}
-    .sheet-close{display:inline-flex;margin-left:auto}
+    .sheet-close{display:grid;margin-left:auto}
     .r-actions .btn{min-height:50px;font-size:17px}
     .result-card.show{background:var(--bg-2);border-bottom:0}
   }
@@ -199,7 +201,7 @@
     <section class="card envelope app-compose" aria-label="Kuvert schreiben">
       <div class="label mode-q" id="modeQ">Wie oft darf man es öffnen?</div>
       <div class="mode" role="radiogroup" aria-labelledby="modeQ">
-        <button type="button" role="radio" data-mode="free" aria-checked="true"><b>Beliebig oft</b><span class="sub">Kostenlos · ohne Server</span></button>
+        <button type="button" role="radio" data-mode="free" aria-checked="true"><b>Beliebig oft</b><span class="sub">Ohne Server, steckt nur im Link</span></button>
         <button type="button" role="radio" data-mode="pro" aria-checked="false"><b>Nur einmal</b><span class="sub">Danach gelöscht, du erfährst, wann</span></button>
       </div>
 
@@ -213,7 +215,7 @@
         <div class="pw-row">
           <div class="input-icon" id="pwWrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <input class="input" id="pw" type="text" placeholder="Über einen anderen Weg teilen" autocomplete="off" spellcheck="false" autocapitalize="off">
+            <input class="input" id="pw" type="text" placeholder="Getrennt weitergeben" autocomplete="off" spellcheck="false" autocapitalize="off">
           </div>
           <button class="btn btn-ghost" id="pwGen" type="button" title="Sicheres Passwort erzeugen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span class="gen-label">Erzeugen</span></button>
         </div>
@@ -249,7 +251,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <span id="sealTxt">Versiegeln</span>
         </button>
-        <span class="hint" id="actionHint">Verschlüsselt, bevor etwas dein Gerät verlässt.</span>
+        <span class="hint" id="actionHint"></span>
       </div>
     </section>
 
@@ -265,10 +267,11 @@
         <div class="result-full" id="resultFull" hidden>
           <div class="result-top">
             <div class="seal on" id="resultSeal"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="2.6" fill="currentColor"/><path d="M12 11.5 10.3 17.5h3.4Z" fill="currentColor"/></svg></div>
-            <div><h2 id="resultTitle">Versiegelt</h2><p id="resultSub"></p></div>
+            <div><h2 id="resultTitle" tabindex="-1">Versiegelt</h2><p id="resultSub"></p></div>
             <button class="icon-btn sheet-close" id="sheetClose" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
           <div class="out has"><div class="out-label"><span>Link für den Empfänger</span><span class="counter" id="linkLen"></span></div><div class="out-link fade" id="outLink"></div></div>
+          <p class="long-note" id="longNote" hidden>Sehr langer Link: Manche Apps kürzen ihn, dann lässt er sich nicht öffnen. Kürze den Text oder nimm „Nur einmal“.</p>
           <div class="r-actions">
             <button class="btn btn-primary" id="shareBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Teilen</button>
             <button class="btn btn-primary" id="copyBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Link kopieren</span></button>
