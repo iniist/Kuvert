@@ -15,6 +15,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -38,7 +39,7 @@ jobs:
       - name: Browser-Test (Chromium)
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4
-          npx playwright install --with-deps chromium
+          npx playwright install chromium   # Systempakete bringt der Runner schon mit
           bash tests/run.sh e2e
       - name: Screenshots bei Fehlern
         if: failure()
@@ -52,6 +53,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
       group: deploy-strato
       cancel-in-progress: false
