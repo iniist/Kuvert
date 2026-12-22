@@ -1,5 +1,5 @@
 /*
- * Kuvert Pro – Kryptografie (läuft komplett im Browser, Web Crypto API).
+ * Einmal-Kuverts – Kryptografie (läuft komplett im Browser, Web Crypto API).
  *
  *   K      = 32 zufällige Bytes, stehen NUR im #-Fragment des Links
  *   ikm    = K                          (ohne Passwort)

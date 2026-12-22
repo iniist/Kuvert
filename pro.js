@@ -1,4 +1,4 @@
-/* Kuvert Pro – Pro-Seite (pro.html): Erklärung & Kauf, Empfänger-Ansicht (#p1…) und Status-Ansicht (#s1…).
+/* Einmal-Kuverts (pro.html): Erklärung, Empfänger-Ansicht (#p1…) und Status-Ansicht (#s1…).
    Geschrieben wird in der App (app.html). Gemeinsame Logik: pro-core.js (KuvertPro). */
 (function () {
   "use strict";
@@ -8,22 +8,9 @@
     return;
   }
 
-  // Rückkehr vom Polar-Checkout → direkt in die App zur Schlüsseleingabe
-  if (/[?&]checkout_id=/.test(location.search)) {
-    location.replace(new URL("app", location.href).toString().split("?")[0] + location.search);
-    return;
-  }
-
   const C = window.KuvertCrypto, P = window.KuvertPro;
   const $ = (id) => document.getElementById(id);
   const { fmt, api, copy, toast, note } = P;
-
-  /* ---------------- Erklärseite ---------------- */
-  async function initMarketing() {
-    // Einmal-Kuverts sind kostenlos: kein Kauf, keine Lizenz.
-    $("heroSoon").hidden = false;
-    $("heroLive").hidden = true;
-  }
 
   /* ---------------- recipient & status card ---------------- */
   const R = {
@@ -179,5 +166,4 @@
   const frag = C.parseFragment(location.hash);
   if (frag && frag.kind === "recipient") initRecipient(frag.id, frag.secret);
   else if (frag && frag.kind === "status") initStatus(frag.id, frag.secret);
-  else initMarketing();
 })();

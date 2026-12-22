@@ -3,7 +3,7 @@
 Erzeugt die strukturierten Daten (Schema.org, JSON-LD) für index.html und pro.html neu.
 Die FAQ wird direkt aus den sichtbaren <details>-Fragen gelesen, damit beides nie auseinanderläuft.
 
-Aufruf (nach Änderungen an FAQ, Preisen o. Ä.):  python3 docs/build-jsonld.py
+Aufruf (nach Änderungen an FAQ o. Ä.):  python3 docs/build-jsonld.py
 """
 import html
 import json

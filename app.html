@@ -29,10 +29,8 @@
   .app-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
   .app-head h1{font-size:clamp(36px,4vw,52px)}
   .head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .lic-chip{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--text-2);border:1px solid var(--line-2);padding:3px 10px 4px}
-  .lic-chip .sdot{width:8px;height:8px;border-radius:50%;background:var(--text-3)}
-  .lic-chip.on{border-color:color-mix(in srgb,var(--ok) 45%,var(--line-2))}
-  .lic-chip.on .sdot{background:var(--ok)}
+  .free-chip{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--text-2);border:1px solid var(--line-2);padding:3px 10px 4px}
+  .free-chip .sdot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 
   .app-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
   .app-compose{padding:clamp(24px,3vw,34px)}
@@ -60,9 +58,6 @@
   .opts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
   .check{margin-top:18px}
   .check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
-  .pro-lock{margin-top:22px;padding:16px 0 0;border-top:1px dashed var(--accent)}
-  .pro-lock p{font-size:17px;color:var(--text-2);margin-bottom:12px}
-  .pro-lock .row{display:flex;gap:10px;flex-wrap:wrap}
 
   /* Aktionsleiste: Desktop im Formular, Handy fest unten am Daumen */
   .app-actions{display:flex;gap:10px;margin-top:26px}
@@ -96,17 +91,6 @@
   @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
   .result .qr{margin-top:12px}
   .sheet-close{display:none}
-
-  /* Lizenz */
-  .lic-box{padding:22px 24px}
-  .lic-box h3{font-size:22px;margin-bottom:10px}
-  .lic-box form{display:flex;gap:14px;align-items:flex-end}
-  .lic-box form .input{font-size:16px;font-family:var(--mono)}
-  .lic-box .links{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:16px}
-  .lic-on{display:flex;flex-direction:column;gap:8px;font-size:16px;color:var(--text-2)}
-  .lic-on b{color:var(--ok);font-weight:600}
-  #licNote:empty{display:none}
-  .lic-terms{font-size:14px;color:var(--text-3);margin-top:10px}
 
   /* Deine Kuverts */
   .sent{margin-top:28px;padding:clamp(22px,2.6vw,30px)}
@@ -192,7 +176,7 @@
     <h1>Neues Kuvert</h1>
     <div class="head-right">
     <button class="btn btn-ghost btn-sm" id="installBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>App installieren</button>
-    <span class="lic-chip" id="licChip"><span class="sdot"></span><span id="licChipText">Kostenlos</span></span>
+    <span class="free-chip"><span class="sdot"></span>Kostenlos</span>
     </div>
   </div>
 
@@ -232,14 +216,6 @@
         <label class="check"><input type="checkbox" id="browserNotify"> <span>Browser-Meldung, sobald es geöffnet wird (solange die App offen ist)</span></label>
       </div>
 
-      <div class="pro-lock" id="proLock" hidden>
-        <p><b style="color:var(--text);font-weight:560">Einmal-Kuverts sind kostenlos.</b> Sie löschen sich nach dem ersten Öffnen und melden dir, wann gelesen wurde.</p>
-        <div class="row">
-          <a class="btn btn-primary btn-sm" id="lockBuy" href="./pro.html">Mehr erfahren</a>
-          <button class="btn btn-ghost btn-sm" id="lockKey" type="button">Ich habe einen Schlüssel</button>
-        </div>
-      </div>
-
       <p class="note" id="formNote" role="alert"></p>
 
       <div class="app-actions">
@@ -251,7 +227,7 @@
       </div>
     </section>
 
-    <!-- ============ Ergebnis + Lizenz ============ -->
+    <!-- ============ Ergebnis ============ -->
     <aside class="app-side">
       <div class="sheet-backdrop" id="sheetBackdrop"></div>
       <section class="card result result-card" id="resultCard" aria-live="polite" aria-label="Ergebnis">
@@ -289,25 +265,6 @@
         </div>
       </section>
 
-      <section class="card lic-box" id="licBox" hidden>
-        <h3>Kuvert Pro</h3>
-        <div class="lic-on" id="licOn" hidden>
-          <span><b>✓ Pro aktiv</b> · <span class="mono" id="licDisplay"></span></span>
-          <div class="links">
-            <a class="link" id="manageLink" href="#" target="_blank" rel="noopener" hidden>Abo &amp; Rechnungen →</a>
-            <button class="textbtn" id="licRemove" type="button">Von diesem Gerät entfernen</button>
-          </div>
-        </div>
-        <div id="licOff">
-          <form id="licForm" autocomplete="off">
-            <input class="input" id="licKey" type="text" placeholder="Lizenzschlüssel eingeben" spellcheck="false" autocapitalize="characters" aria-label="Lizenzschlüssel">
-            <button class="btn btn-ghost btn-sm" id="licBtn" type="submit">Freischalten</button>
-          </form>
-          <div class="links"><a class="link" id="buyLink" href="./pro.html">Mehr erfahren →</a></div>
-        </div>
-        <p class="note" id="licNote"></p>
-        <p class="lic-terms">Mit der Freischaltung gelten die <a class="link" href="./nutzungsbedingungen.html">Nutzungsbedingungen</a>.</p>
-      </section>
     </aside>
   </div>
 

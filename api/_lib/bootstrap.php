@@ -1,6 +1,6 @@
 <?php
 /*
- * Kuvert Pro – gemeinsame Grundlagen: Konfiguration, Fehler, JSON, Datenbank, Hilfsfunktionen.
+ * Einmal-Kuverts – gemeinsame Grundlagen: Konfiguration, Fehler, JSON, Datenbank, Hilfsfunktionen.
  *
  * Sicherheitsmodell in einem Satz: Der Server sieht nur Chiffretext und Hashes.
  * Der Schlüssel steht im #-Fragment des Links und erreicht den Server nie.
@@ -8,7 +8,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/license.php';
 require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/handlers.php';
 
@@ -41,21 +40,6 @@ function kv_defaults(): array
             'user' => null,
             'pass' => null,
         ],
-        'license' => [
-            'provider'      => 'local',
-            'cache_seconds' => 86400,      // so lange gilt eine erfolgreiche Online-Prüfung
-            'grace_seconds' => 259200,     // so lange darf der Anbieter ausfallen (3 Tage)
-            'polar' => [
-                'organization_id' => '',
-                'benefit_id'      => '',
-                'sandbox'         => false,
-            ],
-        ],
-        'buy_url'     => '',
-        'manage_url'  => '',
-        'pro_launched' => false,
-        'contact_email' => 'info@iniist.com',   // Empfänger für Team-Anfragen (leer = mail.from)   // erst auf true, wenn Verkauf (Polar) bereit ist
-        'price_label' => '',
         'mail' => [
             'enabled'   => false,
             'transport' => 'smtp',
@@ -68,19 +52,16 @@ function kv_defaults(): array
             'ttl_options'               => [3600, 86400, 604800, 2592000],
             'default_ttl'               => 86400,
             'max_attempts'              => 5,
-            'daily_creates_per_license' => 200,
             'daily_creates_per_ip'      => 50,   // Einmal-Kuverts pro IP und Tag (kostenlos, gegen Missbrauch)
             'status_retention'          => 604800,  // wie lange "gelesen am …" abrufbar bleibt
             'claim_seconds'             => 600,     // so lange kann derselbe Browser nach einem Verbindungsabbruch erneut abholen
         ],
         'rate' => [   // Anfragen pro IP und 10 Minuten
-            'license' => 20,
             'create'  => 60,
             'peek'    => 120,
             'read'    => 30,
             'status'  => 300,
             'revoke'  => 60,
-            'inquiry' => 5,
         ],
         'trust_proxy_header' => '',  // z. B. 'HTTP_X_FORWARDED_FOR', nur wenn ein vertrauenswürdiger Proxy davor sitzt
     ];
@@ -153,7 +134,7 @@ function kv_now(): int
     return time();
 }
 
-/** Keyed hash, damit eine geleakte Datenbank keine Lizenzschlüssel oder IPs verrät. */
+/** Keyed hash, damit eine geleakte Datenbank keine IPs verrät. */
 function kv_hmac(string $purpose, string $value): string
 {
     return hash_hmac('sha256', $purpose . "\0" . $value, (string)kv_config()['secret']);
@@ -300,8 +281,8 @@ function kv_run(): void
         kv_json(200, $result);
     } catch (KvError $e) {
         if ($e->kvCode === 'not_configured' && $action === 'config') {
-            // Noch nicht eingerichtet: Pro-Seite zeigt einfach „Bald verfügbar“.
-            kv_json(200, ['version' => 1, 'launched' => false, 'configured' => false]);
+            // Noch nicht eingerichtet: Die App bietet dann nur Link-Kuverts an.
+            kv_json(503, ['error' => ['code' => 'not_configured', 'message' => 'Einmal-Kuverts sind auf diesem Server nicht eingerichtet.']]);
             return;
         }
         kv_json($e->http, ['error' => array_merge(['code' => $e->kvCode, 'message' => $e->getMessage()], $e->extra)]);

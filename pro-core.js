@@ -1,5 +1,5 @@
-/* Kuvert Pro – gemeinsame Logik für app.js (App) und pro.js (Pro-Seite, Empfänger, Status).
-   Server-API, Lizenz/Gerät, „Deine Kuverts“ (nur in diesem Browser), Formatierung, QR. */
+/* Einmal-Kuverts – gemeinsame Logik für app.js (App) und pro.js (Erklärseite, Empfänger, Status).
+   Server-API, „Deine Kuverts“ (nur in diesem Browser), Formatierung, QR. */
 (function (root) {
   "use strict";
   const PRO_PAGE = new URL("pro.html", location.href.split("#")[0]).toString();   // Empfänger- und Status-Links
@@ -10,8 +10,9 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
-  const LS = { license: "kuvert-pro-license", display: "kuvert-pro-license-display", activation: "kuvert-pro-activation",
-               sent: "kuvert-pro-sent", notify: "kuvert-pro-browser-notify", mode: "kuvert-app-mode" };
+  const LS = { sent: "kuvert-pro-sent", notify: "kuvert-pro-browser-notify", mode: "kuvert-app-mode" };
+  // Überbleibsel aus der Zeit mit Lizenzschlüsseln aus dem Browser entfernen
+  ["kuvert-pro-license", "kuvert-pro-license-display", "kuvert-pro-activation"].forEach(store.del);
 
   function fmt(ts) {
     if (!ts) return "";
@@ -26,14 +27,9 @@
   }
   const nowSec = () => Math.floor(Date.now() / 1000);
 
-  async function api(action, body, withLicense) {
+  async function api(action, body) {
     const opts = { method: body ? "POST" : "GET", headers: { Accept: "application/json" }, cache: "no-store", credentials: "omit" };
     if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
-    if (withLicense) {
-      opts.headers["X-Kuvert-License"] = withLicense;
-      const act = store.get(LS.activation);
-      if (act) opts.headers["X-Kuvert-Activation"] = act;
-    }
     let res, data = null;
     try { res = await fetch(API + "?a=" + encodeURIComponent(action), opts); }
     catch (e) { throw Object.assign(new Error("Der Server ist gerade nicht erreichbar. Bitte prüfe deine Verbindung."), { code: "network", status: 0 }); }
@@ -123,46 +119,9 @@
     if (!msg) return;
     toast(msg);
     if (store.get(LS.notify) === "1" && "Notification" in root && Notification.permission === "granted") {
-      try { new Notification("Kuvert Pro", { body: msg, tag: "kuvert-" + item.id }); } catch (e) {}
+      try { new Notification("Kuvert", { body: msg, tag: "kuvert-" + item.id }); } catch (e) {}
     }
   }
 
-  /* ---------------- Lizenz & Gerät ---------------- */
-  function deviceLabel() {
-    const ua = navigator.userAgent;
-    const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
-    const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "";
-    return browser + (os ? " auf " + os : "") + " (" + new Date().toLocaleDateString("de-DE") + ")";
-  }
-  const license = {
-    key() { return store.get(LS.license) || ""; },
-    display() { return store.get(LS.display) || ""; },
-    forget() { store.del(LS.license); store.del(LS.display); store.del(LS.activation); },
-    /* Schaltet den Schlüssel auf diesem Gerät frei bzw. prüft ein bekanntes Gerät. Wirft bei Fehlern
-       (code: license_invalid | device_limit | network | …). Max. 3 Geräte pro Schlüssel zählt Polar. */
-    async activate(key, retried) {
-      const known = key === license.key() ? store.get(LS.activation) : null;
-      try {
-        const r = await api("license", known ? { key, activationId: known } : { key, label: deviceLabel() });
-        store.set(LS.license, key); store.set(LS.display, r.display || "");
-        if (r.activationId) store.set(LS.activation, r.activationId); else store.del(LS.activation);
-        return r;
-      } catch (e) {
-        if ((e.code === "activation_invalid" || e.code === "activation_required") && !retried) {
-          store.del(LS.activation);              // z. B. im Kundenportal freigegeben → neu anmelden
-          return license.activate(key, true);
-        }
-        if (e.code === "device_limit" || e.status === 403) license.forget();
-        throw e;
-      }
-    },
-    async release() {
-      const key = license.key(), act = store.get(LS.activation);
-      license.forget();
-      if (key && act) { try { await api("deactivate", { key, activationId: act }); return true; } catch (e) {} }
-      return false;
-    },
-  };
-
-  root.KuvertPro = { PRO_PAGE, store, LS, fmt, ttlLabel, nowSec, api, copy, toast, note, renderQR, describe, FINAL, sent, announce, license };
+  root.KuvertPro = { PRO_PAGE, store, LS, fmt, ttlLabel, nowSec, api, copy, toast, note, renderQR, describe, FINAL, sent, announce };
 })(typeof window !== "undefined" ? window : globalThis);

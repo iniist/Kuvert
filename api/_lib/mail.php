@@ -1,6 +1,8 @@
 <?php
 /*
- * Benachrichtigungs-Mails. Enthalten nie den Inhalt der Nachricht.
+ * Meldung „Dein Kuvert wurde geöffnet“. Neue Kuverts nehmen keine Adresse mehr an; das hier erfüllt nur noch
+ * Meldungen für Kuverts von vor dem 22.12.2026 (spätestens am 21.01.2027 abgelaufen, danach kann die Datei weg).
+ * Enthalten nie den Inhalt der Nachricht.
  * Transporte: smtp (eigener Mini-Client, SSL/STARTTLS + AUTH LOGIN), mail (PHP mail()), log (Datei, zum Testen).
  */
 declare(strict_types=1);
@@ -40,7 +42,7 @@ function kv_notify_event(string $to, string $event, string $id, int $when): void
     kv_mail_send($to, $subject, $body);
 }
 
-function kv_mail_send(string $to, string $subject, string $body, string $replyTo = ''): void
+function kv_mail_send(string $to, string $subject, string $body): void
 {
     $m = kv_config()['mail'];
     if (!filter_var($to, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $to)) {
@@ -62,13 +64,10 @@ function kv_mail_send(string $to, string $subject, string $body, string $replyTo
         'Content-Transfer-Encoding: base64',
         'Auto-Submitted: auto-generated',
     ];
-    if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL) && !preg_match('/[\r\n]/', $replyTo)) {
-        $headers[] = "Reply-To: <{$replyTo}>";
-    }
     $encodedBody = rtrim(chunk_split(base64_encode($body), 76, "\r\n"));
 
     if ($transport === 'log') {
-        $line = date('c') . "\tTo: {$to}\tSubject: {$subject}" . ($replyTo !== '' ? "\tReply-To: {$replyTo}" : '') . "\n" . $body . "\n---\n";
+        $line = date('c') . "\tTo: {$to}\tSubject: {$subject}" . "\n" . $body . "\n---\n";
         file_put_contents(dirname(__DIR__) . '/_data/mail.log', $line, FILE_APPEND | LOCK_EX);
         return;
     }

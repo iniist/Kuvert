@@ -1,5 +1,5 @@
 // API-Test: echter Krypto-Ablauf (pro-crypto.js) gegen den laufenden PHP-Server.
-// Aufruf über tests/run.sh (startet Server + legt Testlizenz an).
+// Aufruf über tests/run.sh (startet den Server).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
@@ -11,7 +11,6 @@ await import(path.join(root, "pro-crypto.js"));
 const C = globalThis.KuvertCrypto;
 
 const BASE = process.env.KUVERT_BASE || "http://127.0.0.1:8099";
-const LICENSE = process.env.KUVERT_LICENSE;
 const API = BASE + "/api/index.php";
 
 async function call(action, body, headers = {}) {
@@ -28,7 +27,7 @@ async function create(text, pass, extra = {}) {
   const r = await call("create", {
     ciphertext: s.ciphertext, authHash: s.authHash, statusHash: s.statusHash,
     hasPassword: s.hasPassword, ttl: 3600, ...extra,
-  }, { "X-Kuvert-License": LICENSE });
+  });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   return { ...s, id: r.data.id, res: r.data };
 }
@@ -44,17 +43,10 @@ test("API verrät die PHP-Version nicht", async () => {
   assert.equal(res.headers.get("x-powered-by"), null);
 });
 
-test("Lizenz: gültig und ungültig", async () => {
-  assert.equal((await call("license", { key: LICENSE })).status, 200);
-  const bad = await call("license", { key: "KUVERT-AAAAA-BBBBB-CCCCC-DDDDD" });
-  assert.equal(bad.status, 403);
-  assert.equal(bad.data.error.code, "license_invalid");
-});
-
-test("create geht ohne Lizenz (Einmal-Kuverts sind kostenlos)", async () => {
-  const s = await C.seal("x", "");
-  const body = { ciphertext: s.ciphertext, authHash: s.authHash, statusHash: s.statusHash, ttl: 3600 };
-  assert.equal((await call("create", body)).status, 200);
+test("Lizenz- und Team-Funktionen gibt es nicht mehr", async () => {
+  for (const a of ["license", "deactivate", "inquiry"]) assert.equal((await call(a, { key: "x" })).status, 404, a);
+  const cfg = (await call("config")).data;
+  for (const k of ["buyUrl", "manageUrl", "priceLabel", "launched"]) assert.ok(!(k in cfg), k);
 });
 
 test("ohne Passwort: einmal lesen, dann weg", async () => {
@@ -173,101 +165,11 @@ test("Umlaute im Passwort: beide Unicode-Schreibweisen öffnen", async () => {
 test("Eingaben werden geprüft", async () => {
   const s = await C.seal("x", "");
   const base = { ciphertext: s.ciphertext, authHash: s.authHash, statusHash: s.statusHash, ttl: 3600 };
-  const H = { "X-Kuvert-License": LICENSE };
-  assert.equal((await call("create", { ...base, ttl: 99 }, H)).status, 400);
-  assert.equal((await call("create", { ...base, authHash: "nope" }, H)).status, 400);
+  assert.equal((await call("create", { ...base, ttl: 99 })).status, 400);
+  assert.equal((await call("create", { ...base, authHash: "nope" })).status, 400);
   assert.equal((await call("peek", { id: "../../etc/passwd" })).status, 400);
   assert.equal((await call("peek", { id: "AAAAAAAAAAAAAAAAAAAAAA" })).data.state, "unknown");
   assert.equal((await call("nope")).status, 404);
   const big = "A".repeat(200000);
-  assert.equal((await call("create", { ...base, ciphertext: big }, H)).status, 413);
-});
-
-/* ---------------- Gerätebegrenzung (Polar-Nachbau in tests/polar-mock.php) ---------------- */
-const activate = (key, label = "Testgerät") => call("license", { key, label });
-async function createWith(key, activationId) {
-  const s = await C.seal("geräte-test", "");
-  const headers = { "X-Kuvert-License": key };
-  if (activationId) headers["X-Kuvert-Activation"] = activationId;
-  return call("create", { ciphertext: s.ciphertext, authHash: s.authHash, statusHash: s.statusHash, ttl: 3600 }, headers);
-}
-
-test("Gerätelimit 3: drei Geräte ok, viertes abgelehnt, nach Freigabe wieder frei", async () => {
-  const key = "KUVERT-LIMIT-0003";
-  const ids = [];
-  for (let i = 0; i < 3; i++) {
-    const r = await activate(key, "Gerät " + i);
-    assert.equal(r.status, 200, JSON.stringify(r.data));
-    assert.match(r.data.activationId, /^[0-9a-f-]{36}$/);
-    ids.push(r.data.activationId);
-  }
-  const fourth = await activate(key, "Gerät 4");
-  assert.equal(fourth.status, 409);
-  assert.equal(fourth.data.error.code, "device_limit");
-  assert.equal(fourth.data.error.limit, 3);
-
-  // Bekanntes Gerät: prüfen statt neu aktivieren
-  const again = await call("license", { key, activationId: ids[0] });
-  assert.equal(again.status, 200);
-  assert.equal(again.data.activationId, ids[0]);
-
-  // Versenden klappt (Einmal-Kuverts brauchen keine Lizenz mehr)
-  assert.equal((await createWith(key, ids[1])).status, 200);
-
-  // Ein Gerät freigeben → viertes Gerät passt jetzt
-  assert.equal((await call("deactivate", { key, activationId: ids[2] })).status, 200);
-  assert.equal((await activate(key, "Gerät 4")).status, 200);
-  // Das freigegebene Gerät gilt bei der Lizenzprüfung nicht mehr
-  const gone = await call("license", { key, activationId: ids[2] });
-  assert.notEqual(gone.status, 200);
-});
-
-test("Schlüssel ohne Gerätelimit funktioniert ohne Aktivierung", async () => {
-  const r = await activate("KUVERT-NOLIM-0000");
-  assert.equal(r.status, 200, JSON.stringify(r.data));
-  assert.equal(r.data.activationId, null);
-  assert.equal((await createWith("KUVERT-NOLIM-0000", null)).status, 200);
-});
-
-test("Fremder Benefit und unbekannte Schlüssel werden abgelehnt", async () => {
-  const other = await activate("KUVERT-OTHER-BENE");
-  assert.equal(other.status, 403);
-  assert.equal(other.data.error.code, "license_invalid");
-  const unknown = await activate("KUVERT-GIBTS-NICHT");
-  assert.equal(unknown.status, 403);
-  // Der fremde Schlüssel darf dabei keinen Gerätplatz belegt haben
-  const st = JSON.parse(readFileSync(path.join(root, "tests/.tmp/polar-state.json"), "utf8"));
-  assert.equal(Object.keys(st["KUVERT-OTHER-BENE"] || {}).length, 0);
-});
-
-test("Ungültige Geräte-ID wird abgewiesen", async () => {
-  assert.equal((await call("license", { key: "KUVERT-LIMIT-0003", activationId: "nope" })).status, 400);
-  const r = await call("license", { key: "KUVERT-LIMIT-0003", activationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
-  assert.equal(r.status, 403);
-  assert.equal(r.data.error.code, "activation_invalid");
-});
-
-/* ---------------- Team-Anfragen (teams.html) ---------------- */
-test("Team-Anfrage wird per Mail verschickt, mit Reply-To", async () => {
-  const r = await call("inquiry", { name: "Anna Test", company: "Firma XY GmbH", email: "anna@firma.test", size: "6–20 Personen",
-                                    message: "Wir wollen Kuvert für Kundenzugänge nutzen.", privacy: true, website: "" });
-  assert.equal(r.status, 200, JSON.stringify(r.data));
-  await new Promise((res) => setTimeout(res, 300));
-  const log = readFileSync(path.join(root, "api/_data/mail.log"), "utf8");
-  assert.match(log, /Kuvert Teams – Anfrage von Firma XY GmbH/);
-  assert.match(log, /Reply-To: anna@firma\.test/);
-  assert.match(log, /Teamgröße: +6–20 Personen/);
-});
-
-test("Team-Anfrage: Pflichtfelder, Einwilligung und Spam-Schutz", async () => {
-  const ok = { name: "A", company: "B", email: "a@b.test", size: "2–5 Personen", privacy: true };
-  assert.equal((await call("inquiry", { ...ok, email: "kaputt" })).status, 400);
-  assert.equal((await call("inquiry", { ...ok, company: "" })).status, 400);
-  assert.equal((await call("inquiry", { ...ok, privacy: false })).data.error.code, "privacy_required");
-  // Honigtopf ausgefüllt → antwortet „ok“, verschickt aber nichts
-  const before = readFileSync(path.join(root, "api/_data/mail.log"), "utf8").length;
-  assert.equal((await call("inquiry", { ...ok, company: "SPAMBOT", website: "http://spam.example" })).status, 200);
-  const after = readFileSync(path.join(root, "api/_data/mail.log"), "utf8");
-  assert.equal(after.length, before);
-  assert.doesNotMatch(after, /SPAMBOT/);
+  assert.equal((await call("create", { ...base, ciphertext: big })).status, 413);
 });
