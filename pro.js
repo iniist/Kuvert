@@ -40,6 +40,11 @@
     if (st.state === "read" && forSender) R.wax.classList.replace("gone", "open");
   }
 
+  /* Empfänger-Ansicht ersetzt die Seite: Für Screenreader ist sie dann Hauptinhalt und ihr Titel die Überschrift 1. */
+  function markRecipientView() {
+    document.querySelector(".rview").setAttribute("role", "main");
+    $("rTitle").setAttribute("aria-level", "1");
+  }
   const tab = {
     get(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } },
     set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
@@ -56,6 +61,7 @@
 
   async function initRecipient(id, key) {
     document.body.classList.add("recipient");
+    markRecipientView();
     let st;
     try { st = await api("peek", { id }); }
     catch (e) { R.title.textContent = "Server nicht erreichbar"; R.sub.textContent = e.message; return; }
@@ -122,6 +128,7 @@
 
   async function initStatus(id, token) {
     document.body.classList.add("statusmode");
+    markRecipientView();
     R.eyebrow.textContent = "Status deines Kuverts";
     R.foot.textContent = "Dieser Status-Link zeigt nur den Zustand. Den Inhalt kann er nicht öffnen.";
     let revokeBound = false;

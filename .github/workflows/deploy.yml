@@ -37,7 +37,7 @@ jobs:
 
       - name: Browser-Test (Chromium)
         run: |
-          npm install --no-save --no-package-lock playwright@1.63.0
+          npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4
           npx playwright install --with-deps chromium
           bash tests/run.sh e2e
       - name: Screenshots bei Fehlern

@@ -175,8 +175,14 @@
     window.scrollTo({ top: 0 }); el.secret.focus();
   });
 
+  /* Empfänger-Ansicht ersetzt die Seite: Für Screenreader ist sie dann Hauptinhalt und ihr Titel die Überschrift 1. */
+  function markRecipientView() {
+    document.querySelector(".rview").setAttribute("role", "main");
+    $("rTitle").setAttribute("aria-level", "1");
+  }
   function initRecipient(hash) {
     document.body.classList.add("recipient");
+    markRecipientView();
     const flag = hash[0];
     if (flag === "0") {
       readBlob(hash, "").then((res) => recipientShow(res.text, false)).catch(() => {

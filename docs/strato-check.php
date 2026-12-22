@@ -77,8 +77,6 @@ foreach ([
     $has = extension_loaded($ext);
     add('PHP', "Erweiterung $ext", $has ? 'ok' : ($required ? 'bad' : 'warn'), $has ? 'vorhanden' : 'fehlt', $why);
 }
-if (!extension_loaded('curl')) {
-}
 try { random_bytes(16); add('PHP', 'Sichere Zufallszahlen', 'ok', 'random_bytes funktioniert'); }
 catch (Throwable $e) { add('PHP', 'Sichere Zufallszahlen', 'bad', $e->getMessage()); }
 add('PHP', 'Antwort vor Mailversand senden', function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request') ? 'ok' : 'warn',
@@ -142,7 +140,6 @@ if ($canWrite) {
 }
 
 /* ---------------- Netzwerk ---------------- */
-
 $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => 'smtp.strato.de']]);
 $fp = @stream_socket_client('ssl://smtp.strato.de:465', $errno, $errstr, 8, STREAM_CLIENT_CONNECT, $ctx);
 if ($fp) {
