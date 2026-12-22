@@ -44,6 +44,18 @@ try {
   const rcv = await context({ viewport: { width: 390, height: 844 } });
   const phone = await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  /* ================= Content-Security-Policy ================= */
+  const sec = await open(desk, "/app", "csp");
+  const blocked = await sec.evaluate(async () => {
+    const el = document.createElement("script"); el.textContent = "window.__fremd = 1"; document.body.append(el);
+    let net = "offen"; try { await fetch("https://example.com/", { mode: "no-cors" }); } catch (e) { net = "blockiert"; }
+    return { inline: window.__fremd === undefined, net };
+  });
+  assert.deepEqual(blocked, { inline: true, net: "blockiert" });
+  errors.length = 0;   // die beiden Meldungen eben waren gewollt
+  await sec.close();
+  step("CSP: fremde Inline-Skripte und Verbindungen nach außen sind blockiert");
+
   /* ================= Link-Kuvert ================= */
   const ap = await open(desk, "/app", "app");
   assert.ok(await ap.isVisible("#resultEmpty"), "leerer Ergebnisbereich am Desktop");

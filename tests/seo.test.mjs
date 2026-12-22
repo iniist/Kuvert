@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -73,3 +74,20 @@ for (const file of GUIDES) {
     assert.match(s, /href="\.\/app"/, "führt zum Werkzeug");
   });
 }
+
+test("Content-Security-Policy erlaubt genau die Inline-Skripte der Seiten", () => {
+  const csp = read(".htaccess").match(/Content-Security-Policy "([^"]+)"/)[1];
+  const allowed = [...csp.matchAll(/'(sha256-[^']+)'/g)].map((m) => m[1]).sort();
+  const used = new Set();
+  for (const file of [...Object.keys(PAGES), "404.html"]) {
+    const html = read(file);
+    for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (/src=|ld\+json/.test(attrs)) continue;
+      used.add("sha256-" + createHash("sha256").update(body).digest("base64"));
+    }
+    assert.doesNotMatch(html, /<[^>]+\son[a-z]+="/, `${file}: keine Inline-Handler`);
+    assert.doesNotMatch(html, /<script[^>]+src="https?:/, `${file}: keine fremden Skripte`);
+  }
+  assert.deepEqual(allowed, [...used].sort());
+  assert.doesNotMatch(csp.match(/script-src[^;]+/)[0], /unsafe/);
+});

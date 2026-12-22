@@ -45,7 +45,11 @@ ErrorDocument 404 /404.html
   Header unset X-Powered-By
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "no-referrer"
-  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Frame-Options "DENY"
+  # Nur eigene Dateien, keine fremden Skripte, keine Verbindungen nach außen, kein Einbetten in andere Seiten.
+  # Der sha256-Wert gehört zum kleinen Farbschema-Skript im <head>. Ändert es sich, nennt tests/seo.test.mjs den neuen Wert.
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-8tsvy4YtUV9Zc8e29dkFobO+lyPPkPTGBfYT28L7Gvo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
   Header always set Strict-Transport-Security "max-age=15552000" "expr=%{HTTPS} == 'on'"
   <FilesMatch "\.(html)$">
