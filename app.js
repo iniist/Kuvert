@@ -53,7 +53,7 @@
     $("sealTxt").textContent = mode === "pro" || has ? "Kuvert versiegeln" : "Link ohne Schutz erstellen";
     $("actionHint").textContent = mode === "pro" ? "Ende-zu-Ende verschlüsselt · löscht sich nach dem Lesen"
       : has ? "Verschlüsselt, bevor etwas dein Gerät verlässt" : "Ohne Passwort nicht verschlüsselt, nur kodiert";
-    if (mode === "pro") { el.textContent = has ? "Der Empfänger braucht zusätzlich dieses Passwort." : "Zusätzlicher Schutz, falls der Link in falsche Hände gerät."; el.className = "field-note ok"; }
+    if (mode === "pro") { el.textContent = has ? "Der Empfänger braucht zusätzlich dieses Passwort." : "Zusätzlicher Schutz, falls der Link in falsche Hände gerät. Gib es auf einem anderen Weg weiter."; el.className = "field-note ok"; }
     else { el.textContent = has ? "Verschlüsselt. Nur mit diesem Passwort lesbar." : "Empfohlen. Ohne Passwort kann jeder mit dem Link mitlesen."; el.className = "field-note " + (has ? "ok" : "warn"); }
   }
 
@@ -80,7 +80,7 @@
     $("mailStep2").hidden = !mail.pending;
     $("mailSend").textContent = mail.pending ? "Neuer Code" : "Code schicken";
     $("mailForget").hidden = !m;
-    P.store.set(P.LS.mailOn, on && m ? "1" : "0");
+    if (cfg.mail) P.store.set(P.LS.mailOn, on && m ? "1" : "0");
     renderNotify();
   }
   function forgetMail() { P.store.del(P.LS.mail); mail.pending = null; $("mailOn").checked = false; mailNote("", ""); renderMail(); }
@@ -113,7 +113,7 @@
   function renderTtl() {
     const saved = Number(P.store.get(P.LS.ttl));
     ttl = [ttl, saved, cfg.defaultTtl].find((x) => cfg.ttlOptions.includes(x)) || cfg.ttlOptions[0];
-    $("ttlVal").textContent = "nach " + P.ttlLabel(ttl);
+    $("ttlVal").textContent = P.ttlLabel(ttl);
     $("ttl").replaceChildren(...cfg.ttlOptions.map((s) => {
       const b = document.createElement("button"), on = s === ttl;
       b.type = "button"; b.textContent = ttlShort(s); b.dataset.ttl = s;
@@ -124,7 +124,7 @@
   }
   function pickTtl(s) { ttl = s; P.store.set(P.LS.ttl, String(s)); renderTtl(); $("ttl").querySelector('[aria-checked="true"]').focus(); }
   function renderNotify() {
-    const on = [$("browserNotify").checked && "Browser", cfg.mail && $("mailOn").checked && "E-Mail"].filter(Boolean);
+    const on = [$("browserNotify").checked && "Browser", cfg.mail && $("mailOn").checked && (mail.get() ? "E-Mail" : "E-Mail bestätigen")].filter(Boolean);
     $("notifyVal").textContent = on.join(", ") || "aus"; $("notifyVal").classList.toggle("on", !!on.length);
   }
   function growText() { const t = $("msg"); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }

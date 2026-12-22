@@ -26,15 +26,19 @@ const context = async (opts) => {
 };
 const open = async (ctx, url, name) => { const p = await ctx.newPage(); watch(p, name); await p.goto(url.startsWith("http") ? url : BASE + url); return p; };
 const titleIs = (p, t) => p.waitForFunction((x) => document.getElementById("rTitle").textContent === x, t);
-/* Wählt „Nur einmal“ und wartet, bis die App die Server-Einstellungen kennt. */
+/* Einstellungen sind zugeklappt: vor dem Ausfüllen öffnen. */
+const openSet = (p, id) => p.evaluate((x) => { document.getElementById(x).open = true; }, id);
+const setPw = async (p, v) => { await openSet(p, "setPw"); await p.fill("#pw", v); };
+/* Wählt „Nur einmal lesbar“ und wartet, bis die App die Server-Einstellungen kennt. */
 const onceMode = async (p) => {
-  await p.waitForFunction(() => /Danach gelöscht/.test(document.querySelector('.mode button[data-mode="pro"]').textContent) && document.querySelectorAll("#ttl option").length > 0);
+  await p.waitForFunction(() => document.querySelector('.mode button[data-mode="pro"]').getAttribute("aria-disabled") === "false");
   await p.click('.mode button[data-mode="pro"]');
-  await p.waitForSelector("#proOpts", { state: "visible" });
+  await p.waitForSelector("#setTtl", { state: "visible" });
 };
+const linkMode = (p) => p.click('.mode button[data-mode="free"]');
 const sealOnce = async (p, msg, pw = "") => {
   const old = await p.textContent("#outLink");
-  await p.fill("#msg", msg); await p.fill("#pw", pw);
+  await p.fill("#msg", msg); await setPw(p, pw);
   await p.click("#sealBtn");
   await p.waitForFunction((o) => { const l = document.getElementById("outLink").textContent; return l && l !== o && /Einmal-Kuvert bereit/.test(document.getElementById("resultTitle").textContent); }, old);
   return p.textContent("#outLink");
@@ -62,6 +66,8 @@ try {
   assert.ok(await ap.isVisible("#resultEmpty"), "leerer Ergebnisbereich am Desktop");
   await ap.click("#sealBtn");
   await ap.waitForSelector("#formNote.err");
+  assert.equal(await ap.getAttribute('.mode button[data-mode="pro"]', "aria-checked"), "true", "neue Besucher starten mit „Nur einmal lesbar“");
+  await linkMode(ap);
   await ap.fill("#msg", "WLAN: Kekse123");
   await ap.click("#pwGen");
   const pw = await ap.inputValue("#pw");
@@ -139,6 +145,7 @@ try {
   const ml = await open(await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), "/app", "mail");
   await onceMode(ml);
   assert.equal(await ml.isChecked("#mailOn"), false, "standardmäßig aus");
+  await openSet(ml, "setNotify");
   await ml.check("#mailOn");
   await ml.fill("#msg", "mit Meldung");
   await ml.click("#sealBtn");
@@ -160,17 +167,27 @@ try {
   assert.match(mailLog(), /To: ich@example\.test\tSubject: Dein Kuvert wurde geöffnet/);
   await ml.reload(); await onceMode(ml);
   assert.match(await ml.textContent("#mailTo"), /ich@example\.test/, "Adresse bleibt bestätigt");
+  assert.equal(await ml.textContent("#notifyVal"), "E-Mail", "letzte Wahl gemerkt, auch zugeklappt sichtbar");
+  await openSet(ml, "setTtl"); await ml.click('#ttl [data-ttl="604800"]');
+  assert.equal(await ml.textContent("#ttlVal"), "7 Tagen");
+  await ml.reload(); await onceMode(ml);
+  assert.equal(await ml.textContent("#ttlVal"), "7 Tagen", "Ablaufzeit gemerkt");
+  await sealOnce(ml, "sieben Tage");
+  const span = await ml.evaluate(() => { const x = JSON.parse(localStorage.getItem("kuvert-pro-sent"))[0]; return x.e - x.c; });
+  assert.equal(span, 604800, "gewählte Ablaufzeit gilt");
+  await ml.click("#sheetClose"); await openSet(ml, "setNotify");
   await ml.click("#mailForget");
   assert.equal(await ml.evaluate(() => localStorage.getItem("kuvert-mail")), null);
   step("E-Mail-Meldung: Code anfordern, bestätigen, Mail beim Öffnen, Adresse vergessen");
 
   /* ================= Rückmeldungen in der App ================= */
   const fb = await open(await context({ viewport: { width: 1280, height: 900 } }), "/app", "rückmeldungen");
-  await fb.fill("#msg", "x");
+  await linkMode(fb); await fb.fill("#msg", "x");
   assert.equal(await fb.textContent("#actionHint"), "Ohne Passwort nicht verschlüsselt, nur kodiert");
   assert.doesNotMatch(await fb.textContent("#sealBtn"), /Versiegeln/, "ohne Passwort kein „Versiegeln“");
   await fb.fill("#pw", "kekse");
   assert.match(await fb.textContent("#actionHint"), /^Verschlüsselt/);
+  assert.equal(await fb.textContent("#pwVal"), "gesetzt");
   await onceMode(fb);
   await fb.route("**/api/index.php?a=create", (r) => r.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: { code: "quota_exceeded", message: "Tageslimit erreicht (50 Kuverts pro Tag)." } }) }));
   await fb.click("#sealBtn");
@@ -178,7 +195,7 @@ try {
   assert.ok(await fb.isVisible("#formNote"), "Fehlermeldung bleibt stehen");
   assert.equal(await fb.inputValue("#msg"), "x", "Text bleibt bei Fehlern erhalten");
   await fb.fill("#msg", "a".repeat(5000));
-  await fb.focus('.mode button[data-mode="pro"]'); await fb.keyboard.press("ArrowLeft");
+  await fb.focus('.mode button[data-mode="pro"]'); await fb.keyboard.press("ArrowRight");
   assert.equal(await fb.getAttribute('.mode button[data-mode="free"]', "aria-checked"), "true", "Pfeiltaste wechselt die Art");
   assert.match(await fb.textContent("#formNote"), /Zu lang: 5\.000 von 900/);
   await fb.click("#sealBtn");
@@ -192,6 +209,10 @@ try {
   const bar = await mp.$eval(".app-actions", (el) => ({ bottom: Math.round(el.getBoundingClientRect().bottom), pos: getComputedStyle(el).position }));
   assert.equal(bar.pos, "fixed"); assert.ok(bar.bottom >= 840, "Aktionsleiste unten am Daumen");
   assert.equal(await mp.isVisible("#resultCard"), false, "Ergebnis erst nach dem Versiegeln");
+  const fits = await mp.evaluate(() => document.getElementById("setNotify").getBoundingClientRect().bottom <= document.querySelector(".app-actions").getBoundingClientRect().top);
+  assert.ok(fits, "alle Einstellungen ohne Scrollen sichtbar");
+  await mp.fill("#msg", "Zeile\n".repeat(9));
+  assert.ok(await mp.evaluate(() => { const t = document.getElementById("msg"); return t.scrollHeight <= t.clientHeight + 1; }), "Textfeld wächst mit");
   await mp.fill("#msg", "Handy-Test"); await mp.click("#sealBtn");
   await mp.waitForSelector("#resultCard.show");
   await mp.screenshot({ path: path.join(OUT, "handy-ergebnis.png") });
