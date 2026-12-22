@@ -1,4 +1,4 @@
-# Testet und lädt die Seite bei jedem Push auf "main" per SFTP zu Strato hoch.
+# Testet jeden Pull Request. Bei jedem Push auf "main" wird danach per SFTP zu Strato hochgeladen.
 # Einrichtung: docs/ANLEITUNG.md, Teil A. Benötigte Repository-Secrets:
 #   STRATO_SFTP_HOST, STRATO_SFTP_USER, STRATO_SFTP_PASSWORD, STRATO_TARGET_DIR
 name: Deploy zu Strato
@@ -6,11 +6,11 @@ name: Deploy zu Strato
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:   # manuell starten: GitHub → Actions → "Deploy zu Strato" → Run workflow
 
-concurrency:
-  group: deploy-strato
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -35,9 +35,26 @@ jobs:
           KUVERT_TEST_DSN='mysql:host=127.0.0.1;dbname=kuvert_test;charset=utf8mb4' \
           KUVERT_TEST_USER=root KUVERT_TEST_PASS=root bash tests/run.sh api
 
+      - name: Browser-Test (Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          bash tests/run.sh e2e
+      - name: Screenshots bei Fehlern
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: tests/.tmp/*.png
+          include-hidden-files: true
+
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-strato
+      cancel-in-progress: false
     environment: production
     steps:
       - uses: actions/checkout@v4
@@ -54,18 +71,27 @@ jobs:
         run: |
           test -n "$HOST" && test -n "$USER" && test -n "$LFTP_PASSWORD" && test -n "$TARGET" \
             || { echo "::error::Secrets fehlen (siehe docs/ANLEITUNG.md)"; exit 1; }
+          # Nur der hinterlegte Strato-Server wird akzeptiert. Ändert Strato seinen Schlüssel, bricht das
+          # Deployment hier ab, statt das Passwort an einen fremden Server zu schicken (docs/ANLEITUNG.md, A5).
+          KNOWN="$RUNNER_TEMP/known_hosts"
+          sed "s|^|$HOST |" .github/strato-hostkey > "$KNOWN"
           # Ohne --delete: Dateien, die nur auf dem Server liegen (config.php, Datenbank, Logs), bleiben unangetastet.
+          # Aus dem Projekt entfernte Dateien stehen in .github/entfernt.txt und werden gezielt gelöscht.
+          RM=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' .github/entfernt.txt | while read -r f; do printf 'rm -f "%s/%s"; ' "$TARGET" "$f"; done)
           lftp -c "
-            set sftp:auto-confirm yes;
+            set sftp:auto-confirm no;
+            set sftp:connect-program \"ssh -a -x -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile=$KNOWN\";
             set net:max-retries 3; set net:timeout 30;
+            set cmd:fail-exit yes;
             open --env-password -u \"$USER\" sftp://$HOST;
             mirror --reverse --verbose --parallel=4 \
               --exclude ^\.git/ --exclude ^\.github/ --exclude ^tests/ --exclude ^docs/ \
               --exclude ^\.gitignore$ --exclude ^README\.md$ \
               --exclude ^api/config\.php$ --exclude-glob '*.sqlite*' --exclude-glob 'mail.log' \
-              ./ \"$TARGET\"
+              ./ \"$TARGET\";
+            set cmd:fail-exit no;
+            $RM
+            exit 0
           "
       - name: Kurzer Funktionstest
-        run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://kuvert.net/)
-          echo "Startseite: $code"; test "$code" = "200"
+        run: .github/scripts/smoke.sh https://kuvert.net

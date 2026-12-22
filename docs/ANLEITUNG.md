@@ -26,8 +26,10 @@ Im Strato-Menü nachsehen:
 ## Teil A – Automatisches Deployment GitHub → Strato
 
 Das Prinzip: Bei jedem Push auf `main` startet GitHub den Workflow `.github/workflows/deploy.yml`.
-Der führt die API-Tests aus und lädt bei Erfolg alle Dateien per **SFTP** zu Strato hoch.
-Gelöscht wird auf dem Server nie etwas. `config.php`, Datenbank und Logs dort bleiben unangetastet.
+Der führt API- und Browser-Tests aus und lädt bei Erfolg alle Dateien per **SFTP** zu Strato hoch.
+Gelöscht werden auf dem Server nur Dateien, die in `.github/entfernt.txt` stehen (früher Teil des Projekts).
+`config.php`, Datenbank und Logs dort bleiben unangetastet.
+Auf Pull Requests laufen nur die Tests, hochgeladen wird dabei nichts.
 Nicht hochgeladen werden `tests/`, `docs/`, `.github/` und `README.md`.
 
 ### A1. SFTP-Zugang bei Strato anlegen
@@ -78,6 +80,12 @@ Nicht hochgeladen werden `tests/`, `docs/`, `.github/` und `README.md`.
 - `Secrets fehlen`: Name in A3 vertippt (Groß-/Kleinschreibung beachten).
 - `Login failed` / `530`: Benutzer, Passwort oder Host falsch.
 - `No such file or directory`: `STRATO_TARGET_DIR` stimmt nicht. Mit FileZilla prüfen, was nach dem Login zu sehen ist.
+
+### A5. Wenn „Host key verification failed“ erscheint
+
+Das Deployment schickt dein Passwort nur an den Server, dessen Schlüssel in `.github/strato-hostkey` steht.
+Schlägt das fehl, hat Strato den Server oder seinen Schlüssel getauscht, oder jemand sitzt in der Leitung.
+Frag im Zweifel den Strato-Support nach dem aktuellen ED25519-Hostkey, bevor du die Datei änderst.
 
 Ab jetzt gilt: **Push auf `main` = live.** Arbeite deshalb auf eigenen Branches und merge erst, wenn alles passt.
 

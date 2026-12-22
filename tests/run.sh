@@ -2,6 +2,7 @@
 # Startet einen lokalen PHP-Server mit Test-Konfiguration und führt API- und Browser-Tests aus.
 #   bash tests/run.sh            # alles
 #   bash tests/run.sh api        # nur API
+#   bash tests/run.sh e2e        # nur Browser
 # Gegen MySQL/MariaDB statt SQLite:
 #   KUVERT_TEST_DSN='mysql:host=127.0.0.1;dbname=kuvert_test;charset=utf8mb4' KUVERT_TEST_USER=kv KUVERT_TEST_PASS=… bash tests/run.sh
 set -euo pipefail
@@ -46,7 +47,9 @@ trap 'kill $SERVER $MOCK 2>/dev/null || true' EXIT
 for i in $(seq 1 30); do curl -sf "http://127.0.0.1:$PORT/api/index.php?a=config" >/dev/null && break; sleep 0.2; done
 
 export KUVERT_BASE="http://127.0.0.1:$PORT" KUVERT_LICENSE="$KEY"
-node --test tests/api.test.mjs tests/seo.test.mjs
+if [ "${1:-all}" != "e2e" ]; then
+  node --test tests/api.test.mjs tests/seo.test.mjs
+fi
 if [ "${1:-all}" != "api" ]; then
   node tests/e2e.mjs
 fi
