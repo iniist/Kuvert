@@ -1,0 +1,3 @@
+# Dateien, die es im Projekt nicht mehr gibt und die das Deployment auf dem Server löscht (relativ zum Zielordner).
+teams.html
+teams.js

@@ -12,6 +12,9 @@ ErrorDocument 404 /404.html
   # Kurze Adresse für die App: /app → app.html
   RewriteRule ^app/$ /app [R=301,L]
   RewriteRule ^app$ app.html [L]
+
+  # Frühere Seite „Kuvert Teams“: gibt es nicht mehr, Einmal-Kuverts sind für alle kostenlos
+  RewriteRule ^teams\.html$ /pro.html [R=301,L]
 </IfModule>
 
 # Kompression
