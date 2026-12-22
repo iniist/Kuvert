@@ -28,7 +28,7 @@
   --theme-color:#1b1915;
   color-scheme:dark;
 }
-/* Alte Namen (Inline-Stile in app.html, pro.html, teams.html) */
+/* Alte Namen (Inline-Stile in app.html, pro.html) */
 :root,[data-theme="dark"]{
   --font:var(--serif);
   --bg:var(--paper); --bg-2:var(--sheet); --bg-3:var(--paper-2);
@@ -320,9 +320,6 @@ h1,h2{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .compare .per small{display:block;font-size:14px;color:var(--ink-3)}
 .compare .go{display:inline-block;margin-top:18px;font-weight:550;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px;text-decoration-color:var(--wax)}
 .compare .last{border-bottom:0}
-.teams-note{margin-top:28px;padding-top:18px;border-top:1px solid var(--rule-3);font-size:17px;color:var(--ink-2)}
-.teams-note b{color:var(--ink);font-weight:560}
-.teams-note a{color:var(--ink)}
 
 /* Wer dahintersteckt */
 .about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(40px,6vw,88px);align-items:start}

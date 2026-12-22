@@ -70,15 +70,14 @@ add('PHP', 'PHP-Version', version_compare($v, '8.1.0', '>=') ? 'ok' : 'bad', $v,
     'Mindestens 8.1 nötig. Im Strato-Menü unter „Einstellungen“ → „PHP-Version“ umstellen.');
 add('PHP', 'Server-Schnittstelle', 'info', PHP_SAPI . ' · ' . ($_SERVER['SERVER_SOFTWARE'] ?? '?'));
 foreach ([
-    ['pdo', true, 'Datenbank-Zugriff'], ['pdo_mysql', true, 'MySQL für Kuvert Pro'], ['openssl', true, 'Verschlüsselte Verbindungen (Polar, SMTP)'],
-    ['json', true, 'API-Antworten'], ['hash', true, 'Prüfwerte'], ['curl', false, 'Lizenzprüfung bei Polar (Alternative: allow_url_fopen)'],
+    ['pdo', true, 'Datenbank-Zugriff'], ['pdo_mysql', true, 'MySQL für Einmal-Kuverts'], ['openssl', true, 'Verschlüsselte Verbindungen'],
+    ['json', true, 'API-Antworten'], ['hash', true, 'Prüfwerte'],
     ['pdo_sqlite', false, 'nur Alternative zu MySQL'],
 ] as [$ext, $required, $why]) {
     $has = extension_loaded($ext);
     add('PHP', "Erweiterung $ext", $has ? 'ok' : ($required ? 'bad' : 'warn'), $has ? 'vorhanden' : 'fehlt', $why);
 }
 if (!extension_loaded('curl')) {
-    add('PHP', 'allow_url_fopen', ini_get('allow_url_fopen') ? 'ok' : 'bad', ini_get('allow_url_fopen') ? 'an' : 'aus', 'Ohne curl UND ohne allow_url_fopen kann der Server Polar nicht erreichen.');
 }
 try { random_bytes(16); add('PHP', 'Sichere Zufallszahlen', 'ok', 'random_bytes funktioniert'); }
 catch (Throwable $e) { add('PHP', 'Sichere Zufallszahlen', 'bad', $e->getMessage()); }
@@ -143,11 +142,6 @@ if ($canWrite) {
 }
 
 /* ---------------- Netzwerk ---------------- */
-[$pc, $pb, $pe] = kv_fetch('https://api.polar.sh/v1/customer-portal/license-keys/validate', 'POST',
-    json_encode(['key' => 'KUVERT-CHECK', 'organization_id' => '00000000-0000-0000-0000-000000000000']),
-    ['Content-Type: application/json', 'Accept: application/json']);
-add('Netzwerk', 'Ausgehend zu Polar (Lizenzprüfung)', $pc > 0 ? 'ok' : 'bad', $pc > 0 ? "erreichbar (HTTP $pc – bei Testdaten erwartet)" : 'nicht erreichbar: ' . $h($pe),
-    'Ohne ausgehende Verbindung funktionieren nur selbst erzeugte Lizenzschlüssel.');
 
 $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => 'smtp.strato.de']]);
 $fp = @stream_socket_client('ssl://smtp.strato.de:465', $errno, $errstr, 8, STREAM_CLIENT_CONNECT, $ctx);

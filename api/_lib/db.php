@@ -70,22 +70,6 @@ function kv_ensure_schema(PDO $db): void
             )',
             'CREATE INDEX IF NOT EXISTS kv_messages_purge ON kv_messages (purge_at)',
             'CREATE INDEX IF NOT EXISTS kv_messages_expiry ON kv_messages (state, expires_at)',
-            'CREATE TABLE IF NOT EXISTS kv_licenses (
-                key_hash TEXT PRIMARY KEY,
-                provider TEXT NOT NULL,
-                status TEXT NOT NULL,
-                display TEXT NOT NULL,
-                label TEXT NULL,
-                created_at INTEGER NOT NULL,
-                checked_at INTEGER NULL,
-                valid_until INTEGER NULL
-            )',
-            'CREATE TABLE IF NOT EXISTS kv_usage (
-                license_hash TEXT NOT NULL,
-                day TEXT NOT NULL,
-                count INTEGER NOT NULL,
-                PRIMARY KEY (license_hash, day)
-            )',
             'CREATE TABLE IF NOT EXISTS kv_rate (
                 bucket TEXT PRIMARY KEY,
                 count INTEGER NOT NULL,
@@ -113,22 +97,6 @@ function kv_ensure_schema(PDO $db): void
                 claim_until INT UNSIGNED NULL,
                 KEY kv_messages_purge (purge_at),
                 KEY kv_messages_expiry (state, expires_at)
-            ) $opts",
-            "CREATE TABLE IF NOT EXISTS kv_licenses (
-                key_hash CHAR(64) NOT NULL PRIMARY KEY,
-                provider VARCHAR(16) NOT NULL,
-                status VARCHAR(16) NOT NULL,
-                display VARCHAR(32) NOT NULL,
-                label VARCHAR(120) NULL,
-                created_at INT UNSIGNED NOT NULL,
-                checked_at INT UNSIGNED NULL,
-                valid_until INT UNSIGNED NULL
-            ) $opts",
-            "CREATE TABLE IF NOT EXISTS kv_usage (
-                license_hash CHAR(64) NOT NULL,
-                day CHAR(10) NOT NULL,
-                count INT NOT NULL,
-                PRIMARY KEY (license_hash, day)
             ) $opts",
             "CREATE TABLE IF NOT EXISTS kv_rate (
                 bucket CHAR(64) NOT NULL PRIMARY KEY,
@@ -249,5 +217,4 @@ function kv_maintain(PDO $db): void
                   WHERE state = 'read' AND claim_until < ?")->execute([$now]);
     $db->prepare('DELETE FROM kv_messages WHERE purge_at < ?')->execute([$now]);
     $db->prepare('DELETE FROM kv_rate WHERE reset_at < ?')->execute([$now]);
-    $db->prepare('DELETE FROM kv_usage WHERE day < ?')->execute([date('Y-m-d', $now - 3 * 86400)]);
 }
