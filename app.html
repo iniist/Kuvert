@@ -26,38 +26,44 @@
   /* ================= App ================= */
   body.app{min-height:100dvh}
   .app-main{padding-top:clamp(20px,3vw,36px);padding-bottom:60px}
-  .app-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+  .app-head{margin-bottom:20px}
   .app-head h1{font-size:clamp(36px,4vw,52px)}
-  .head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .free-chip{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--text-2);border:1px solid var(--line-2);padding:3px 10px 4px}
-  .free-chip .sdot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 
   .app-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
   .app-compose{padding:clamp(24px,3vw,34px)}
   .app-side{display:flex;flex-direction:column;gap:28px;position:sticky;top:24px}
 
   /* Art des Kuverts */
-  .mode-q{margin-bottom:10px}
-  .mode{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
-  .mode button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:0;padding:12px 14px 13px 42px;display:flex;flex-direction:column;gap:3px;
-    border:1px solid var(--line-2);background:transparent;transition:border-color .15s,background .15s}
-  .mode button::before{content:"";position:absolute;left:14px;top:14px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid var(--text-3);background:var(--bg);transition:border .15s}
-  .mode button b{font-size:18px;font-weight:550;color:var(--text);line-height:1.25}
-  .mode button .sub{font-size:14.5px;color:var(--text-3);line-height:1.35}
-  .mode button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
-  .mode button[aria-checked="true"]::before{border:5.5px solid var(--accent)}
-  .mode button[aria-checked="true"] .sub{color:var(--text-2)}
-  @media(hover:hover){.mode button:hover{border-color:var(--text-3)} .mode button[aria-checked="true"]:hover{border-color:var(--accent)}}
-  .mode button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .mode .tag{font-size:14px;font-weight:500;color:var(--accent);margin-left:6px}
+  .mode{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border:1px solid var(--line-2)}
+  .mode button{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:6px 10px;display:grid;place-items:center;text-align:center;
+    font-size:17px;line-height:1.2;color:var(--text-2);transition:background .15s,color .15s}
+  .mode button[aria-checked="true"]{background:var(--accent-soft);color:var(--text);font-weight:560;box-shadow:inset 0 0 0 1.5px var(--accent)}
+  @media(hover:hover){.mode button:hover{color:var(--text)}}
+  .mode button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .mode-hint{font-size:15.5px;line-height:1.4;color:var(--text-3);margin-top:8px}
 
-  .app-text{min-height:calc(34px * 7)}
+  /* Einstellungen */
+  .sets{margin-top:18px;border-top:1px solid var(--line)}
+  .set{border-bottom:1px solid var(--line)}
+  .set summary{display:flex;align-items:center;gap:10px;min-height:50px;cursor:pointer;list-style:none;font-size:17px}
+  .set summary::-webkit-details-marker{display:none}
+  .set-k{flex:none}
+  .set-v{margin-left:auto;color:var(--text-3);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .set-v.on{color:var(--accent);font-weight:550}
+  .set .chev{width:18px;height:18px;flex:none;color:var(--text-3);transition:transform .2s}
+  .set[open] .chev{transform:rotate(180deg)}
+  .set-in{padding:2px 0 16px}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .chips button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:grid;place-items:center;font-size:16px;border:1px solid var(--line-2);color:var(--text-2)}
+  .chips button[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--text);font-weight:560}
+  .chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .app-text{min-height:calc(34px * 4);max-height:60vh;resize:none;overflow:auto}
   .pw-row{display:flex;gap:14px;align-items:flex-end}
-  .pw-row .input-icon{flex:1}
+  .pw-row .input{flex:1;min-width:0}
   .pw-row .btn{min-height:40px;padding:0 14px;font-size:16px}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
-  .check{margin-top:18px}
-  .mail-set{margin:12px 0 0 26px}
+  .check{padding:9px 0}
+  .mail-set{margin:4px 0 0 26px}
   .mail-set .input{flex:1;min-width:0}
   #mailStep2{margin-top:18px}
   .mail-set .note{min-height:0;margin-top:8px}
@@ -66,10 +72,12 @@
   .mail-code::placeholder{letter-spacing:0}
   .mail-forget{margin:6px 0 0 26px;font-size:15px}
   #mailTo{overflow-wrap:anywhere}
-  .check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+  .check input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
 
   /* Aktionsleiste: Desktop im Formular, Handy fest unten am Daumen */
-  .app-actions{display:flex;gap:10px;margin-top:26px}
+  .app-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  #formNote{flex-basis:100%;margin:0;min-height:0}
+  #formNote:empty{display:none}
   .app-actions .btn-primary{flex:1;min-height:54px;font-size:19px}
   .app-actions .hint{display:none}
 
@@ -124,10 +132,13 @@
     .app-side{position:static}
     .app-main{padding-bottom:24px}
     .app-foot{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-    .app-head{margin-bottom:14px}
-    .opts{grid-template-columns:1fr}
+    .app-head{margin-bottom:12px}
+    .app-main{padding-top:14px}
+    .app-head h1{font-size:30px}
+    .app-compose{padding:20px 20px 8px}
     .app-actions{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:45;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
-      background:var(--bg);border-top:1px solid var(--line-2);flex-direction:column;gap:6px}
+      background:var(--bg);border-top:1px solid var(--line-2);flex-flow:column nowrap;gap:6px}
+    #formNote{flex:none}
     .app-actions .btn-primary{width:100%;height:54px}
     .app-actions .hint{display:block;text-align:center;font-size:14px;color:var(--text-3)}
     /* Tastatur offen: Leiste sitzt direkt darüber, kompakt */
@@ -147,13 +158,7 @@
   @media(max-width:520px){
     .pw-remind{flex-wrap:wrap;row-gap:4px}
     .pw-remind > span:first-child{flex-basis:100%}
-    .pw-row .gen-label{display:none}
-    #pwGen{width:48px;padding:0;justify-content:center}
     .mail-set,.mail-forget{margin-left:0}
-    .mode{gap:8px}
-    .mode button{padding:11px 10px 12px 36px}
-    .mode button::before{left:11px;top:13px}
-    .mode button b{font-size:16.5px}
   }
   @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
 </style>
@@ -184,48 +189,44 @@
 <main class="wrap app-main">
   <div class="app-head">
     <h1>Neues Kuvert</h1>
-    <div class="head-right">
-    <button class="btn btn-ghost btn-sm" id="installBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>App installieren</button>
-    <span class="free-chip"><span class="sdot"></span>Kostenlos</span>
-    </div>
   </div>
 
   <div class="app-grid">
     <!-- ============ Schreiben ============ -->
     <section class="card envelope app-compose" aria-label="Kuvert schreiben">
-      <div class="label mode-q" id="modeQ">Wie oft darf man es öffnen?</div>
-      <div class="mode" role="radiogroup" aria-labelledby="modeQ">
-        <button type="button" role="radio" data-mode="free" aria-checked="true"><b>Beliebig oft</b><span class="sub">Ohne Server, steckt nur im Link</span></button>
-        <button type="button" role="radio" data-mode="pro" aria-checked="false"><b>Nur einmal</b><span class="sub">Danach gelöscht, du erfährst, wann</span></button>
-      </div>
-
       <div class="field">
-        <label class="label" for="msg">Nachricht <span class="hint" id="count">0 / 900</span></label>
-        <textarea class="textarea app-text" id="msg" placeholder="Passwort, Zugangsdaten, eine vertrauliche Notiz …" maxlength="900"></textarea>
+        <label class="label" for="msg">Nachricht <span class="hint" id="count" hidden></span></label>
+        <textarea class="textarea app-text" id="msg" rows="4" placeholder="Passwort, Zugangsdaten, eine vertrauliche Notiz …" maxlength="20000"></textarea>
       </div>
 
-      <div class="field">
-        <label class="label" for="pw">Passwort <span class="hint" id="pwHint">empfohlen</span></label>
-        <div class="pw-row">
-          <div class="input-icon" id="pwWrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <input class="input" id="pw" type="text" placeholder="Getrennt weitergeben" autocomplete="off" spellcheck="false" autocapitalize="off">
-          </div>
-          <button class="btn btn-ghost" id="pwGen" type="button" title="Sicheres Passwort erzeugen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span class="gen-label">Erzeugen</span></button>
-        </div>
-        <p class="field-note warn" id="pwNote">Empfohlen. Ohne Passwort kann jeder mit dem Link mitlesen.</p>
+      <div class="mode" role="radiogroup" aria-label="Wie oft darf man es öffnen?" aria-describedby="modeHint">
+        <button type="button" role="radio" data-mode="pro" aria-checked="true">Nur einmal lesbar</button>
+        <button type="button" role="radio" data-mode="free" aria-checked="false">Beliebig oft</button>
       </div>
+      <p class="mode-hint" id="modeHint"></p>
 
-      <div id="proOpts" hidden>
-        <div class="opts">
-          <div>
-            <label class="label" for="ttl">Verfällt ungelesen nach</label>
-            <select class="select" id="ttl"></select>
+      <!-- Einstellungen: zugeklappt, der aktuelle Wert steht rechts -->
+      <div class="sets">
+        <details class="set" id="setPw">
+          <summary><span class="set-k">Passwort</span><span class="set-v" id="pwVal">keins</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="set-in">
+            <div class="pw-row">
+              <input class="input" id="pw" type="text" aria-label="Passwort" placeholder="Getrennt weitergeben" autocomplete="off" spellcheck="false" autocapitalize="off">
+              <button class="btn btn-ghost" id="pwGen" type="button" title="Sicheres Passwort erzeugen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span class="gen-label">Erzeugen</span></button>
+            </div>
+            <p class="field-note" id="pwNote"></p>
           </div>
-        </div>
-        <label class="check"><input type="checkbox" id="browserNotify"> <span>Browser-Meldung, sobald es geöffnet wird (solange die App offen ist)</span></label>
+        </details>
+        <details class="set" id="setTtl">
+          <summary><span class="set-k">Verfällt ungelesen</span><span class="set-v" id="ttlVal"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="set-in chips" id="ttl" role="radiogroup" aria-label="Verfällt ungelesen nach"></div>
+        </details>
+        <details class="set" id="setNotify">
+          <summary><span class="set-k">Melden, wenn geöffnet</span><span class="set-v" id="notifyVal">aus</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="set-in">
+            <label class="check"><input type="checkbox" id="browserNotify"> <span>Im Browser, solange die App offen ist</span></label>
         <div id="mailWrap" hidden>
-          <label class="check"><input type="checkbox" id="mailOn"> <span>Per E-Mail melden, sobald es geöffnet wird<span id="mailTo"></span></span></label>
+          <label class="check"><input type="checkbox" id="mailOn"> <span>Per E-Mail<span id="mailTo"></span></span></label>
           <div class="mail-set" id="mailSet" hidden>
             <div id="mailStep1">
               <label class="label" for="mailAddr">Deine E-Mail-Adresse</label>
@@ -245,11 +246,12 @@
           </div>
           <button class="textbtn mail-forget" id="mailForget" type="button" hidden>Adresse in diesem Browser vergessen</button>
         </div>
+          </div>
+        </details>
       </div>
 
-      <p class="note" id="formNote" role="alert"></p>
-
       <div class="app-actions">
+        <p class="note" id="formNote" role="alert"></p>
         <button class="btn btn-primary" id="sealBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <span id="sealTxt">Versiegeln</span>
@@ -265,7 +267,7 @@
         <div class="result-empty" id="resultEmpty">
           <div class="seal lg"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="2.6" fill="currentColor"/><path d="M12 11.5 10.3 17.5h3.4Z" fill="currentColor"/></svg></div>
           <h2>Noch nichts versiegelt</h2>
-          <p>Schreib links eine Nachricht. Hier erscheint dann dein Link zum Teilen.</p>
+          <p>Schreib eine Nachricht. Hier erscheint dann dein Link zum Teilen.</p>
         </div>
         <div class="result-full" id="resultFull" hidden>
           <div class="result-top">
@@ -313,6 +315,7 @@
     <a href="./nutzungsbedingungen.html">Nutzungsbedingungen</a>
     <a href="./pro.html">Einmal-Kuvert</a>
     <a href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Quelltext</a>
+    <button class="textbtn" id="installBtn" type="button" hidden>App installieren</button>
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

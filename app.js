@@ -12,8 +12,8 @@
   const mqMobile = window.matchMedia("(max-width: 860px)");
   const canShare = typeof navigator.share === "function";
 
-  let cfg = { maxMessageChars: 20000, ttlOptions: [3600, 86400, 604800, 2592000], defaultTtl: 86400 };
-  let proAvailable = false, mode = "free", busy = false, current = null, lastLink = "", lastPw = "", lastPro = false;
+  let cfg = { maxMessageChars: 20000, ttlOptions: [3600, 86400, 604800, 2592000], defaultTtl: 86400, mail: false };
+  let proAvailable = true, mode = "pro", busy = false, current = null, lastLink = "", lastPw = "", lastPro = false;
 
   const note = (msg, kind) => P.note($("formNote"), msg, kind);
 
@@ -27,13 +27,14 @@
     });
     const max = mode === "pro" ? cfg.maxMessageChars : F.MAX_CHARS;
     $("msg").maxLength = max;
-    $("proOpts").hidden = mode !== "pro";
+    $("setTtl").hidden = $("setNotify").hidden = mode !== "pro";
+    $("modeHint").textContent = mode === "pro" ? "Verschlüsselt auf dem Server, nach dem Öffnen gelöscht. Du siehst, wann es gelesen wurde." : "Steckt komplett im Link, ohne Server. Bleibt lesbar, solange es den Link gibt.";
     $("sealBtn").disabled = busy;
-    $("pwHint").textContent = mode === "pro" ? "optional, zusätzlicher Schutz" : "empfohlen";
     renderPwNote(); renderCount();
   }
   function renderCount() {
     const n = $("msg").value.length, max = $("msg").maxLength;
+    $("count").hidden = n < max * 0.6;   // erst zeigen, wenn es eng wird
     $("count").textContent = n.toLocaleString("de-DE") + " / " + max.toLocaleString("de-DE");
     $("count").style.color = n > max * 0.9 ? "var(--accent)" : "";
   }
@@ -42,16 +43,17 @@
     const n = $("msg").value.length, max = $("msg").maxLength;
     if (n <= max) return "";
     const num = (x) => x.toLocaleString("de-DE");
-    return "Zu lang: " + num(n) + " von " + num(max) + " Zeichen. " + (mode === "free" ? "Kürze den Text oder wähle oben „Nur einmal“." : "Kürze den Text.");
+    return "Zu lang: " + num(n) + " von " + num(max) + " Zeichen. " + (mode === "free" ? "Kürze den Text oder wähle „Nur einmal lesbar“." : "Kürze den Text.");
   }
   function renderPwNote() {
     const has = !!$("pw").value, el = $("pwNote");
-    $("pwWrap").classList.toggle("on", has);
+    $("pwVal").textContent = has ? "gesetzt" : mode === "pro" ? "keins" : "empfohlen";
+    $("pwVal").classList.toggle("on", has || mode === "free");
     // Ehrlich bleiben: Ein Link-Kuvert ohne Passwort ist nur kodiert, nicht verschlüsselt.
-    $("sealTxt").textContent = mode === "pro" ? "Versiegeln & hochladen" : has ? "Versiegeln & Link erstellen" : "Link ohne Schutz erstellen";
+    $("sealTxt").textContent = mode === "pro" || has ? "Kuvert versiegeln" : "Link ohne Schutz erstellen";
     $("actionHint").textContent = mode === "pro" ? "Ende-zu-Ende verschlüsselt · löscht sich nach dem Lesen"
       : has ? "Verschlüsselt, bevor etwas dein Gerät verlässt" : "Ohne Passwort nicht verschlüsselt, nur kodiert";
-    if (mode === "pro") { el.textContent = has ? "Der Empfänger braucht zusätzlich dieses Passwort." : "Auch ohne Passwort: nur einmal lesbar, Ende-zu-Ende verschlüsselt."; el.className = "field-note ok"; }
+    if (mode === "pro") { el.textContent = has ? "Der Empfänger braucht zusätzlich dieses Passwort." : "Zusätzlicher Schutz, falls der Link in falsche Hände gerät."; el.className = "field-note ok"; }
     else { el.textContent = has ? "Verschlüsselt. Nur mit diesem Passwort lesbar." : "Empfohlen. Ohne Passwort kann jeder mit dem Link mitlesen."; el.className = "field-note " + (has ? "ok" : "warn"); }
   }
 
@@ -78,6 +80,8 @@
     $("mailStep2").hidden = !mail.pending;
     $("mailSend").textContent = mail.pending ? "Neuer Code" : "Code schicken";
     $("mailForget").hidden = !m;
+    P.store.set(P.LS.mailOn, on && m ? "1" : "0");
+    renderNotify();
   }
   function forgetMail() { P.store.del(P.LS.mail); mail.pending = null; $("mailOn").checked = false; mailNote("", ""); renderMail(); }
   async function mailStep(btn, fn) {
@@ -103,6 +107,28 @@
     $("mailOn").focus();
   });
 
+  /* ---------------- Ablauf und Meldung: letzte Wahl merken ---------------- */
+  let ttl = 0;
+  const ttlShort = (s) => P.ttlLabel(s).replace("Tagen", "Tage");
+  function renderTtl() {
+    const saved = Number(P.store.get(P.LS.ttl));
+    ttl = [ttl, saved, cfg.defaultTtl].find((x) => cfg.ttlOptions.includes(x)) || cfg.ttlOptions[0];
+    $("ttlVal").textContent = "nach " + P.ttlLabel(ttl);
+    $("ttl").replaceChildren(...cfg.ttlOptions.map((s) => {
+      const b = document.createElement("button"), on = s === ttl;
+      b.type = "button"; b.textContent = ttlShort(s); b.dataset.ttl = s;
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1;
+      b.addEventListener("click", () => pickTtl(s));
+      return b;
+    }));
+  }
+  function pickTtl(s) { ttl = s; P.store.set(P.LS.ttl, String(s)); renderTtl(); $("ttl").querySelector('[aria-checked="true"]').focus(); }
+  function renderNotify() {
+    const on = [$("browserNotify").checked && "Browser", cfg.mail && $("mailOn").checked && "E-Mail"].filter(Boolean);
+    $("notifyVal").textContent = on.join(", ") || "aus"; $("notifyVal").classList.toggle("on", !!on.length);
+  }
+  function growText() { const t = $("msg"); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+
   /* ---------------- Versiegeln ---------------- */
   async function seal() {
     if (busy) return;
@@ -111,7 +137,7 @@
     if (!F.SECURE) { note("Verschlüsselung im Browser nicht verfügbar. Bitte die Seite über https:// öffnen.", "err"); return; }
     if (tooLong()) { note(tooLong(), "err"); $("msg").focus(); return; }
     const notify = mode === "pro" && cfg.mail && $("mailOn").checked;
-    if (notify && !mail.get()) { note("Bestätige zuerst deine E-Mail-Adresse oder nimm das Häkchen bei der E-Mail-Meldung weg.", "err"); $(mail.pending ? "mailCode" : "mailAddr").focus(); return; }
+    if (notify && !mail.get()) { note("Bestätige zuerst deine E-Mail-Adresse oder schalte die E-Mail-Meldung aus.", "err"); $("setNotify").open = true; $(mail.pending ? "mailCode" : "mailAddr").focus(); return; }
     busy = true; $("sealBtn").disabled = true; note("", "");
     try {
       if (mode === "free") {
@@ -125,7 +151,7 @@
         const sealed = await C.seal(text, pw);
         $("sealTxt").textContent = "Lade hoch …";
         const payload = { ciphertext: sealed.ciphertext, authHash: sealed.authHash, statusHash: sealed.statusHash,
-                          hasPassword: sealed.hasPassword, ttl: Number($("ttl").value) };
+                          hasPassword: sealed.hasPassword, ttl };
         if (notify) { const m = mail.get(); payload.notifyEmail = m.email; payload.notifyToken = m.token; }
         const res = await P.api("create", payload);
         current = { id: res.id, st: sealed.statusToken, c: res.createdAt, e: res.expiresAt, n: !!res.notify, s: "waiting" };
@@ -133,7 +159,7 @@
         renderSent();
         showResult(P.PRO_PAGE + "#p1." + res.id + "." + sealed.key, pw, true);
       }
-      $("msg").value = ""; $("pw").value = ""; renderCount(); renderPwNote();
+      $("msg").value = ""; $("pw").value = ""; $("setPw").open = mode === "free"; growText(); renderCount(); renderPwNote();
     } catch (e) {
       if (e.code === "mail_unverified") { forgetMail(); $("mailOn").checked = true; renderMail(); }
       note(e.message === "subtle-unavailable" ? "Verschlüsselung im Browser nicht verfügbar." : e.message, "err");
@@ -275,24 +301,29 @@
     initInstall();
     // Bedienelemente
     document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => {
-      if (b.dataset.mode === "pro" && !proAvailable) { P.toast("Einmal-Kuverts sind gerade nicht verfügbar."); return; }
+      if (b.dataset.mode === "pro" && !proAvailable) { P.toast("„Nur einmal lesbar“ ist gerade nicht verfügbar."); return; }
       note("", ""); setMode(b.dataset.mode, true);
+      $("setPw").open = mode === "free" || !!$("pw").value;
       if (tooLong()) note(tooLong(), "err");
-      if (!viaKeys) $("msg").focus();
     }));
     // Auswahl verhält sich wie echte Radio-Knöpfe: Pfeiltasten wechseln
-    let viaKeys = false;
     document.querySelector(".mode").addEventListener("keydown", (e) => {
       if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
       e.preventDefault();
       const other = document.querySelector('.mode button[data-mode="' + (mode === "pro" ? "free" : "pro") + '"]');
-      viaKeys = true; other.click(); viaKeys = false;
+      other.click();
       document.querySelector('.mode button[aria-checked="true"]').focus();
     });
-    $("msg").addEventListener("input", () => { renderCount(); if ($("formNote").classList.contains("err")) note("", ""); });
+    $("msg").addEventListener("input", () => { growText(); renderCount(); if ($("formNote").classList.contains("err")) note("", ""); });
     $("msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); seal(); } });
     $("pw").addEventListener("input", renderPwNote);
     $("pwGen").addEventListener("click", () => { $("pw").value = generatePassword(); renderPwNote(); $("pw").select(); P.toast("Sicheres Passwort erzeugt"); });
+    $("ttl").addEventListener("keydown", (e) => {
+      const d = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const o = cfg.ttlOptions; pickTtl(o[(o.indexOf(ttl) + d + o.length) % o.length]);
+    });
     $("sealBtn").addEventListener("click", seal);
     $("copyBtn").addEventListener("click", async () => { if (await P.copy(lastLink)) { markCopied(); P.toast(lastPw ? "Link kopiert. Passwort separat schicken!" : "Link kopiert"); } });
     $("shareBtn").addEventListener("click", async () => {
@@ -329,26 +360,28 @@
       if (!nb.checked) { P.store.set(P.LS.notify, "0"); return; }
       if (!("Notification" in window)) { nb.checked = false; P.toast("Dein Browser unterstützt keine Benachrichtigungen."); return; }
       const p = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
-      if (p !== "granted") { nb.checked = false; P.store.set(P.LS.notify, "0"); P.toast("Benachrichtigungen wurden im Browser blockiert."); return; }
+      if (p !== "granted") { nb.checked = false; P.store.set(P.LS.notify, "0"); renderNotify(); P.toast("Benachrichtigungen wurden im Browser blockiert."); return; }
       P.store.set(P.LS.notify, "1");
     });
+    nb.addEventListener("change", () => setTimeout(renderNotify)); // auch wenn der Browser das Häkchen gerade abgelehnt hat
     $("sentRefresh").addEventListener("click", () => pollAll().then(() => P.toast("Aktualisiert")));
 
     // Startzustand sofort (ohne auf den Server zu warten)
     const params = new URLSearchParams(location.search);
-    const wanted = params.get("mode") || P.store.get(P.LS.mode) || "free";
-    setMode("free");
+    const wanted = params.get("mode") || P.store.get(P.LS.mode) || "pro";
+    setMode(wanted); $("setPw").open = mode === "free"; renderTtl(); renderNotify();
 
     // Server-Einstellungen für Einmal-Kuverts
     try {
       cfg = Object.assign(cfg, await P.api("config"));
       proAvailable = true;
     } catch (e) { proAvailable = false; }
-    const proBtn = document.querySelector('.mode button[data-mode="pro"]');
-    proBtn.querySelector(".sub").textContent = proAvailable ? "Danach gelöscht, du erfährst, wann" : "Gerade nicht verfügbar";
-    const sel = $("ttl"); sel.innerHTML = "";
-    cfg.ttlOptions.forEach((s) => { const o = document.createElement("option"); o.value = String(s); o.textContent = P.ttlLabel(s); if (s === cfg.defaultTtl) o.selected = true; sel.appendChild(o); });
-    setMode(wanted); renderSent(); renderMail();
+    if (!proAvailable && mode === "pro") note("„Nur einmal lesbar“ ist gerade nicht erreichbar. Link-Kuverts funktionieren trotzdem.", "err");
+    document.querySelector('.mode button[data-mode="pro"]').setAttribute("aria-disabled", String(!proAvailable));
+    renderTtl();
+    $("mailOn").checked = !!cfg.mail && !!mail.get() && P.store.get(P.LS.mailOn) === "1";
+    setMode(mode); if (mode === "free") $("setPw").open = true;
+    renderSent(); renderMail();
 
     if (proAvailable) {
       pollAll(); setInterval(pollIfDue, POLL_MS);
