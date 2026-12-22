@@ -62,7 +62,7 @@ inject(pro, [
      "description": "Ende-zu-Ende verschlüsselte Einmal-Nachrichten, die sich nach dem ersten Öffnen selbst löschen. Mit Lesebestätigung, Ablaufdatum und Passwortschutz.",
      "applicationCategory": "SecurityApplication", "operatingSystem": "Alle (Webbrowser)",
      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
-     "featureList": ["Selbstzerstörung nach dem ersten Öffnen", "Lesebestätigung per Status-Link, Browser oder E-Mail", "Ende-zu-Ende-Verschlüsselung",
+     "featureList": ["Selbstzerstörung nach dem ersten Öffnen", "Lesebestätigung per Status-Link oder Browser-Meldung", "Ende-zu-Ende-Verschlüsselung",
                      "Vernichtung nach 5 falschen Passwörtern", "Ablaufdatum 1 Stunde bis 30 Tage", "Bis 20.000 Zeichen"],
      "isPartOf": {"@id": f"{SITE}/#website"}, "publisher": {"@id": f"{SITE}/#org"}},
     faq(pro.read_text(encoding="utf-8")),

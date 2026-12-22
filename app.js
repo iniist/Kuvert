@@ -12,7 +12,7 @@
   const mqMobile = window.matchMedia("(max-width: 860px)");
   const canShare = typeof navigator.share === "function";
 
-  let cfg = { launched: false, buyUrl: "", manageUrl: "", mail: false, maxMessageChars: 20000, ttlOptions: [3600, 86400, 604800, 2592000], defaultTtl: 86400 };
+  let cfg = { launched: false, buyUrl: "", manageUrl: "", maxMessageChars: 20000, ttlOptions: [3600, 86400, 604800, 2592000], defaultTtl: 86400 };
   let proAvailable = false, mode = "free", busy = false, current = null, lastLink = "", lastPw = "", lastPro = false;
 
   const IC_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -119,13 +119,11 @@
         current = null;
         showResult(HOME + "#" + blob, pw, false);
       } else {
-        const email = cfg.mail ? $("notifyEmail").value.trim() : "";
-        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note("Diese E-Mail-Adresse sieht nicht gültig aus.", "err"); $("notifyEmail").focus(); return; }
         $("sealTxt").textContent = "Verschlüssele …";
         const sealed = await C.seal(text, pw);
         $("sealTxt").textContent = "Lade hoch …";
         const payload = { ciphertext: sealed.ciphertext, authHash: sealed.authHash, statusHash: sealed.statusHash,
-                          hasPassword: sealed.hasPassword, ttl: Number($("ttl").value), notifyEmail: email };
+                          hasPassword: sealed.hasPassword, ttl: Number($("ttl").value) };
         const res = await P.api("create", payload);
         current = { id: res.id, st: sealed.statusToken, c: res.createdAt, e: res.expiresAt, n: !!res.notify, s: "waiting" };
         P.sent.upsert(current);
@@ -352,7 +350,6 @@
     proBtn.querySelector(".sub").textContent = proAvailable ? "Danach gelöscht, du erfährst, wann" : "Gerade nicht verfügbar";
     const sel = $("ttl"); sel.innerHTML = "";
     cfg.ttlOptions.forEach((s) => { const o = document.createElement("option"); o.value = String(s); o.textContent = P.ttlLabel(s); if (s === cfg.defaultTtl) o.selected = true; sel.appendChild(o); });
-    $("mailWrap").hidden = !cfg.mail;
     renderLicense(); setMode(wanted); renderSent();
 
     if (proAvailable) {

@@ -64,10 +64,17 @@
     return { encKey, token };
   }
 
+  /* Umlaute gibt es in zwei Unicode-Schreibweisen: Verschlüsselt wird immer mit NFC. Weicht die Eingabe davon ab,
+     ist sie selbst der zweite Versuch (für Kuverts, die vor dieser Regel entstanden sind). */
+  function passVariants(pass) {
+    const n = (pass || "").normalize("NFC");
+    return n === (pass || "") ? [n] : [n, pass];
+  }
+
   /** Verschlüsselt text. Liefert alles, was Server und Link brauchen. */
   async function seal(text, pass) {
     const K = random(32);
-    const { encKey, token } = await deriveKeys(K, pass || "");
+    const { encKey, token } = await deriveKeys(K, passVariants(pass)[0]);
     const iv = random(12);
     const ct = new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv, additionalData: AAD }, encKey, enc.encode(text)));
     const blob = new Uint8Array(12 + ct.length);
@@ -109,5 +116,5 @@
     return { kind: m[1] === "p1" ? "recipient" : "status", id: m[2], secret: m[3] };
   }
 
-  root.KuvertCrypto = { seal, unlock, open, parseFragment, b64u, unb64u, sha256hex };
+  root.KuvertCrypto = { passVariants, newToken: () => b64u(random(32)), seal, unlock, open, parseFragment, b64u, unb64u, sha256hex };
 })(typeof window !== "undefined" ? window : globalThis);

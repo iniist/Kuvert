@@ -4,7 +4,7 @@
  */
 declare(strict_types=1);
 
-const KV_SCHEMA_VERSION = 1;
+const KV_SCHEMA_VERSION = 2;   // 2: claim_hash/claim_until (erneutes Abholen nach Verbindungsabbruch)
 
 function kv_db(): PDO
 {
@@ -64,7 +64,9 @@ function kv_ensure_schema(PDO $db): void
                 created_at INTEGER NOT NULL,
                 expires_at INTEGER NOT NULL,
                 read_at INTEGER NULL,
-                purge_at INTEGER NOT NULL
+                purge_at INTEGER NOT NULL,
+                claim_hash TEXT NULL,
+                claim_until INTEGER NULL
             )',
             'CREATE INDEX IF NOT EXISTS kv_messages_purge ON kv_messages (purge_at)',
             'CREATE INDEX IF NOT EXISTS kv_messages_expiry ON kv_messages (state, expires_at)',
@@ -107,6 +109,8 @@ function kv_ensure_schema(PDO $db): void
                 expires_at INT UNSIGNED NOT NULL,
                 read_at INT UNSIGNED NULL,
                 purge_at INT UNSIGNED NOT NULL,
+                claim_hash CHAR(64) NULL,
+                claim_until INT UNSIGNED NULL,
                 KEY kv_messages_purge (purge_at),
                 KEY kv_messages_expiry (state, expires_at)
             ) $opts",
@@ -136,8 +140,53 @@ function kv_ensure_schema(PDO $db): void
     foreach ($stmts as $sql) {
         $db->exec($sql);
     }
+    kv_migrate($db);
     if (!kv_is_sqlite($db)) {
         @file_put_contents($marker, (string)time());
+    }
+}
+
+/** Ergänzt Spalten, die in Tabellen aus älteren Versionen noch fehlen. */
+function kv_migrate(PDO $db): void
+{
+    $sqlite = kv_is_sqlite($db);
+    $rows = $db->query($sqlite ? 'PRAGMA table_info(kv_messages)' : 'SHOW COLUMNS FROM kv_messages')->fetchAll();
+    $have = array_column($rows, $sqlite ? 'name' : 'Field');
+    $want = [
+        'claim_hash'  => $sqlite ? 'TEXT NULL' : 'CHAR(64) NULL',
+        'claim_until' => $sqlite ? 'INTEGER NULL' : 'INT UNSIGNED NULL',
+    ];
+    foreach ($want as $col => $type) {
+        if (in_array($col, $have, true)) {
+            continue;
+        }
+        try {
+            $db->exec("ALTER TABLE kv_messages ADD COLUMN {$col} {$type}");
+        } catch (PDOException $e) {
+            // Zwei Aufrufe gleichzeitig: Der andere war schneller, die Spalte ist schon da.
+            if (stripos($e->getMessage(), 'duplicate column') === false) {
+                throw $e;
+            }
+        }
+    }
+}
+
+/**
+ * Führt $fn in einer Transaktion aus. SQLite sperrt dabei die Datenbank, MySQL die per FOR UPDATE gelesene Zeile.
+ * @template T
+ * @param callable():T $fn
+ * @return T
+ */
+function kv_tx(PDO $db, callable $fn)
+{
+    $db->exec(kv_is_sqlite($db) ? 'BEGIN IMMEDIATE' : 'START TRANSACTION');
+    try {
+        $out = $fn();
+        $db->exec('COMMIT');
+        return $out;
+    } catch (Throwable $e) {
+        $db->exec('ROLLBACK');
+        throw $e;
     }
 }
 
@@ -174,7 +223,7 @@ function kv_rate_limit(PDO $db, string $action): void
     if ($limit <= 0) {
         return;
     }
-    $bucket = kv_hmac('rate', $action . '|' . kv_client_ip());
+    $bucket = kv_hmac('rate', $action . '|' . kv_client_net());
     $count = kv_bump($db, $bucket, 600);
     if ($count > $limit) {
         header('Retry-After: 600');
@@ -182,21 +231,22 @@ function kv_rate_limit(PDO $db, string $action): void
     }
 }
 
-/** Aufräumen: abgelaufene Inhalte löschen, alte Datensätze entfernen. Läuft bei ~jedem 10. Aufruf. */
-function kv_maybe_maintain(PDO $db, bool $force = false): void
+/** Aufräumen, höchstens einmal pro Minute, bei jedem beliebigen API-Aufruf. Einmal pro Stunde ruft zusätzlich GitHub an. */
+function kv_maybe_maintain(PDO $db): void
 {
-    if (!$force && random_int(1, 10) !== 1) {
-        return;
+    if (kv_bump($db, 'maintain', 60) === 1) {
+        kv_maintain($db);
     }
-    kv_maintain($db);
 }
 
 function kv_maintain(PDO $db): void
 {
     $now = kv_now();
-    $st = $db->prepare("UPDATE kv_messages SET state = 'expired', ciphertext = NULL, notify_email = NULL
-                        WHERE state = 'waiting' AND expires_at < ?");
-    $st->execute([$now]);
+    $db->prepare("UPDATE kv_messages SET state = 'expired', ciphertext = NULL, notify_email = NULL
+                  WHERE state = 'waiting' AND expires_at < ?")->execute([$now]);
+    // Geöffnet, aber der Browser hat den Empfang nie bestätigt: nach Ablauf der Frist trotzdem löschen.
+    $db->prepare("UPDATE kv_messages SET ciphertext = NULL, claim_hash = NULL, claim_until = NULL
+                  WHERE state = 'read' AND claim_until < ?")->execute([$now]);
     $db->prepare('DELETE FROM kv_messages WHERE purge_at < ?')->execute([$now]);
     $db->prepare('DELETE FROM kv_rate WHERE reset_at < ?')->execute([$now]);
     $db->prepare('DELETE FROM kv_usage WHERE day < ?')->execute([date('Y-m-d', $now - 3 * 86400)]);

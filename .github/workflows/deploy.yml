@@ -31,7 +31,7 @@ jobs:
         run: |
           sudo systemctl start mysql
           mysql -uroot -proot -e "CREATE DATABASE kuvert_test CHARACTER SET utf8mb4;"
-          rm -f api/_data/.schema-v1-*
+          rm -f api/_data/.schema-v*
           KUVERT_TEST_DSN='mysql:host=127.0.0.1;dbname=kuvert_test;charset=utf8mb4' \
           KUVERT_TEST_USER=root KUVERT_TEST_PASS=root bash tests/run.sh api
 

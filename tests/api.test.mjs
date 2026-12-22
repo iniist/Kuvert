@@ -2,7 +2,7 @@
 // Aufruf über tests/run.sh (startet Server + legt Testlizenz an).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -119,18 +119,55 @@ test("gleichzeitiges Lesen: nur einer bekommt den Inhalt", async () => {
   assert.equal(results.filter((r) => r.status === 200).length, 1);
 });
 
-test("E-Mail-Meldung wird verschickt und Adresse danach gelöscht", async () => {
-  const m = await create("mit mail", "", { notifyEmail: "absender@example.test" });
-  assert.equal(m.res.notify, true);
+test("E-Mail-Meldung ist abgeschaltet: Adressen werden weder gespeichert noch angeschrieben", async () => {
+  assert.equal((await call("config")).data.mail, false);
+  const m = await create("mit mail", "", { notifyEmail: "opfer@example.test" });
+  assert.equal(m.res.notify, false);
   const k = await C.unlock(m.key, "");
   assert.equal((await call("read", { id: m.id, token: k.token })).status, 200);
   await new Promise((r) => setTimeout(r, 300));
-  const log = readFileSync(path.join(root, "api/_data/mail.log"), "utf8");
-  assert.match(log, /Dein Kuvert wurde geöffnet/);
-  assert.match(log, new RegExp(m.id.slice(0, 6)));
-  assert.doesNotMatch(log, /mit mail/);  // nie der Inhalt
-  const st = await call("status", { id: m.id, statusToken: m.statusToken });
-  assert.equal(st.data.notify, false);
+  const log = path.join(root, "api/_data/mail.log");
+  assert.ok(!existsSync(log) || !readFileSync(log, "utf8").includes("opfer@example.test"));
+});
+
+test("Verbindungsabbruch: derselbe Browser darf noch einmal abholen, andere nicht", async () => {
+  const m = await create("nicht verlieren", "");
+  const k = await C.unlock(m.key, "");
+  const claim = C.newToken();
+  assert.equal((await call("read", { id: m.id, token: k.token, claim })).status, 200);   // Antwort ging unterwegs verloren
+  assert.equal((await call("read", { id: m.id, token: k.token, claim: C.newToken() })).status, 410, "fremder Browser");
+  assert.equal((await call("read", { id: m.id, token: k.token })).status, 410, "ohne claim");
+  const wrong = await C.unlock(m.key, "x");
+  assert.equal((await call("read", { id: m.id, token: wrong.token, claim })).status, 410, "falsches Token");
+  const again = await call("read", { id: m.id, token: k.token, claim });
+  assert.equal(again.status, 200);
+  assert.equal(await C.open(again.data.ciphertext, k.encKey), "nicht verlieren");
+  // Fremde Bestätigung löscht nichts, die eigene sofort
+  await call("ack", { id: m.id, claim: C.newToken() });
+  assert.equal((await call("read", { id: m.id, token: k.token, claim })).status, 200);
+  assert.equal((await call("ack", { id: m.id, claim })).status, 200);
+  assert.equal((await call("read", { id: m.id, token: k.token, claim })).status, 410, "nach Bestätigung endgültig weg");
+  assert.equal((await call("status", { id: m.id, statusToken: m.statusToken })).data.state, "read");
+});
+
+test("Gleichzeitiges Raten: nie mehr als 5 Passwörter werden geprüft", async () => {
+  const m = await create("geheim", "richtig");
+  const guesses = await Promise.all(Array.from({ length: 25 }, () => call("read", { id: m.id, token: C.newToken() })));
+  const codes = guesses.map((g) => g.data.error.code);
+  assert.equal(codes.filter((c) => c === "wrong_password").length, 4);
+  assert.equal(codes.filter((c) => c === "destroyed").length, 1);
+  assert.equal(codes.filter((c) => c === "gone").length, 20);
+});
+
+test("Umlaute im Passwort: beide Unicode-Schreibweisen öffnen", async () => {
+  await import(path.join(root, "free-crypto.js"));
+  const F = globalThis.KuvertFree, nfc = "Grün".normalize("NFC"), nfd = "Grün".normalize("NFD");
+  for (const [a, b] of [[nfc, nfd], [nfd, nfc]]) assert.equal((await F.readBlob(await F.buildBlob("hi", a), b)).text, "hi");
+  await assert.rejects(F.readBlob(await F.buildBlob("hi", nfc), "Grun"));
+  const m = await create("hi", nfd);
+  const k = await C.unlock(m.key, C.passVariants(nfd)[0]);
+  assert.equal(k.token, (await C.unlock(m.key, nfc)).token);
+  assert.equal((await call("read", { id: m.id, token: k.token })).status, 200);
 });
 
 test("Eingaben werden geprüft", async () => {
@@ -139,7 +176,6 @@ test("Eingaben werden geprüft", async () => {
   const H = { "X-Kuvert-License": LICENSE };
   assert.equal((await call("create", { ...base, ttl: 99 }, H)).status, 400);
   assert.equal((await call("create", { ...base, authHash: "nope" }, H)).status, 400);
-  assert.equal((await call("create", { ...base, notifyEmail: "kein-at" }, H)).status, 400);
   assert.equal((await call("peek", { id: "../../etc/passwd" })).status, 400);
   assert.equal((await call("peek", { id: "AAAAAAAAAAAAAAAAAAAAAA" })).data.state, "unknown");
   assert.equal((await call("nope")).status, 404);

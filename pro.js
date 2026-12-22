@@ -53,20 +53,39 @@
     if (st.state === "read" && forSender) R.wax.classList.replace("gone", "open");
   }
 
+  const tab = {
+    get(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { sessionStorage.removeItem(k); } catch (e) {} },
+  };
+  /* Empfang bestätigen, damit der Server den Chiffretext sofort löscht. */
+  async function confirmRead(id, claim) {
+    for (let i = 0; i < 3; i++) {
+      try { await api("ack", { id, claim }); return true; }
+      catch (e) { await new Promise((r) => setTimeout(r, 1500 * (i + 1))); }
+    }
+    return false;
+  }
+
   async function initRecipient(id, key) {
     document.body.classList.add("recipient");
     let st;
     try { st = await api("peek", { id }); }
     catch (e) { R.title.textContent = "Server nicht erreichbar"; R.sub.textContent = e.message; return; }
-    if (st.state !== "waiting") { cardGone(st, false); return; }
+    // Zufallswert dieses Tabs: Bricht beim Öffnen die Verbindung ab, darf nur er noch einmal abholen (10 Minuten).
+    const claimKey = "kuvert-claim-" + id;
+    let claim = tab.get(claimKey);
+    const resume = st.state === "read" && !!claim;
+    if (st.state !== "waiting" && !resume) { cardGone(st, false); return; }
 
     cardHide();
-    R.title.textContent = "Jemand hat dir ein Kuvert geschickt";
-    R.once.style.display = "";
-    R.sub.textContent = st.hasPassword
+    R.title.textContent = resume ? "Beim Öffnen unterbrochen" : "Jemand hat dir ein Kuvert geschickt";
+    R.once.style.display = resume ? "none" : "";
+    R.sub.textContent = resume ? "Die Verbindung ist abgebrochen, bevor die Nachricht angezeigt wurde. Öffne sie einfach noch einmal, das geht bis etwa 10 Minuten nach dem ersten Versuch."
+      : st.hasPassword
       ? "Gib das Passwort ein. Nach dem Öffnen wird die Nachricht vom Server gelöscht."
       : "Nach dem Öffnen wird die Nachricht vom Server gelöscht. Öffne sie erst, wenn du sie in Ruhe lesen oder kopieren kannst.";
-    R.meta.textContent = "Verfällt ungelesen am " + fmt(st.expiresAt);
+    if (!resume) R.meta.textContent = "Verfällt ungelesen am " + fmt(st.expiresAt);
     if (st.hasPassword) { R.passBlock.style.display = ""; setTimeout(() => R.pass.focus(), 200); }
     else R.openBlock.style.display = "";
 
@@ -78,8 +97,17 @@
       const btn = st.hasPassword ? R.open : R.openNoPass, label = btn.textContent;
       btn.disabled = true; btn.textContent = "Öffne…"; note(R.note, "", "");
       try {
-        const k = await C.unlock(key, st.hasPassword ? R.pass.value : "");
-        const res = await api("read", { id, token: k.token });
+        if (!claim) { claim = C.newToken(); tab.set(claimKey, claim); }
+        const tries = st.hasPassword ? C.passVariants(R.pass.value) : [""];
+        let k, res;
+        for (let i = 0; !res; i++) {
+          k = await C.unlock(key, tries[i]);
+          try { res = await api("read", { id, token: k.token, claim }); }
+          catch (e) {
+            if (e.code === "network") e.message = "Die Verbindung ist abgebrochen. Tipp gleich noch einmal auf „" + label + "“, die Nachricht ist nicht verloren.";
+            if (e.code !== "wrong_password" || i + 1 >= tries.length) throw e;
+          }
+        }
         let text;
         try { text = await C.open(res.ciphertext, k.encKey); }
         catch (e) { throw Object.assign(new Error("Die Nachricht konnte nicht entschlüsselt werden. Der Link ist beschädigt."), { status: -1 }); }
@@ -87,7 +115,11 @@
         cardHide();
         R.wax.classList.add("open");
         R.title.textContent = "Geöffnet";
-        R.sub.textContent = "Die Nachricht wurde soeben vom Server gelöscht. Kopiere sie jetzt, wenn du sie brauchst. Nach dem Schließen dieser Seite ist sie weg.";
+        R.sub.textContent = "Kopiere sie jetzt, wenn du sie brauchst. Nach dem Schließen dieser Seite ist sie weg.";
+        confirmRead(id, claim).then((ok) => {
+          if (ok) tab.del(claimKey);
+          R.sub.textContent = (ok ? "Die Nachricht ist vom Server gelöscht. " : "Der Server löscht die Nachricht in Kürze von selbst. ") + R.sub.textContent;
+        });
         R.revealWrap.style.display = ""; R.reveal.textContent = text;
         R.after.style.display = "flex";
         R.copy.onclick = async () => { if (await copy(text)) toast("Inhalt kopiert"); };
