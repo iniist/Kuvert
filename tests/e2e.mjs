@@ -105,6 +105,29 @@ try {
   await titleIs(await open(rcv, link2, "empfänger-3"), "Zurückgezogen");
   step("Zurückziehen: Empfänger sieht „Zurückgezogen“");
 
+  /* ================= Rückmeldungen in der App ================= */
+  const fb = await open(await context({ viewport: { width: 1280, height: 900 } }), "/app", "rückmeldungen");
+  await fb.fill("#msg", "x");
+  assert.equal(await fb.textContent("#actionHint"), "Ohne Passwort nicht verschlüsselt, nur kodiert");
+  assert.doesNotMatch(await fb.textContent("#sealBtn"), /Versiegeln/, "ohne Passwort kein „Versiegeln“");
+  await fb.fill("#pw", "kekse");
+  assert.match(await fb.textContent("#actionHint"), /^Verschlüsselt/);
+  await onceMode(fb);
+  await fb.route("**/api/index.php?a=create", (r) => r.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: { code: "quota_exceeded", message: "Tageslimit erreicht (50 Kuverts pro Tag)." } }) }));
+  await fb.click("#sealBtn");
+  await fb.waitForFunction(() => /Tageslimit/.test(document.getElementById("formNote").textContent) && !document.getElementById("sealBtn").disabled);
+  assert.ok(await fb.isVisible("#formNote"), "Fehlermeldung bleibt stehen");
+  assert.equal(await fb.inputValue("#msg"), "x", "Text bleibt bei Fehlern erhalten");
+  await fb.fill("#msg", "a".repeat(5000));
+  await fb.focus('.mode button[data-mode="pro"]'); await fb.keyboard.press("ArrowLeft");
+  assert.equal(await fb.getAttribute('.mode button[data-mode="free"]', "aria-checked"), "true", "Pfeiltaste wechselt die Art");
+  assert.match(await fb.textContent("#formNote"), /Zu lang: 5\.000 von 900/);
+  await fb.click("#sealBtn");
+  assert.ok(await fb.isVisible("#resultEmpty"), "zu langer Text ergibt keinen Link");
+  await fb.fill("#msg", "ä".repeat(900)); await fb.click("#sealBtn");
+  await fb.waitForSelector("#longNote", { state: "visible" });
+  step("Rückmeldungen: Fehler bleiben sichtbar, ehrlich ohne Passwort, Längenprüfung, Pfeiltasten");
+
   /* ================= Handy ================= */
   const mp = await open(phone, "/app", "app-handy");
   const bar = await mp.$eval(".app-actions", (el) => ({ bottom: Math.round(el.getBoundingClientRect().bottom), pos: getComputedStyle(el).position }));
@@ -113,8 +136,14 @@ try {
   await mp.fill("#msg", "Handy-Test"); await mp.click("#sealBtn");
   await mp.waitForSelector("#resultCard.show");
   await mp.screenshot({ path: path.join(OUT, "handy-ergebnis.png") });
+  const inSheet = () => mp.evaluate(() => !!document.activeElement.closest("#resultCard"));
+  assert.ok(await inSheet(), "Fokus springt ins Blatt");
+  assert.equal(await mp.getAttribute("#resultCard", "aria-modal"), "true");
+  for (let i = 0; i < 12; i++) { await mp.keyboard.press("Tab"); assert.ok(await mp.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest("#resultCard")), "Tab bleibt im Blatt"); }
   await mp.click("#sheetClose");
   await mp.waitForSelector("#resultCard", { state: "hidden" });
+  assert.equal(await mp.evaluate(() => document.activeElement.id), "sealBtn", "Fokus kehrt zurück");
+  await mp.fill("#msg", "bedienbar");
   assert.ok((await mp.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "kein Querscrollen");
   step("App Handy: Aktionsleiste unten, Ergebnis als Blatt, schließbar");
 
