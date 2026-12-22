@@ -10,7 +10,7 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
-  const LS = { sent: "kuvert-pro-sent", notify: "kuvert-pro-browser-notify", mode: "kuvert-app-mode", mail: "kuvert-mail" };
+  const LS = { sent: "kuvert-pro-sent", notify: "kuvert-pro-browser-notify", mode: "kuvert-app-mode", mail: "kuvert-mail", mailOn: "kuvert-mail-on", ttl: "kuvert-ttl" };
   // Überbleibsel aus der Zeit mit Lizenzschlüsseln aus dem Browser entfernen
   ["kuvert-pro-license", "kuvert-pro-license-display", "kuvert-pro-activation"].forEach(store.del);
 
