@@ -1,0 +1,21 @@
+# Einmalige Diagnose, wird nicht gemergt: Header und SSH-Hostkeys von Strato (beides öffentliche Angaben).
+name: Diagnose
+on:
+  push:
+    branches: [claude/diagnose-strato]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - name: HTTP-Header
+        run: |
+          for u in http://kuvert.net/ http://kuvert.net/pro.html http://www.kuvert.net/ https://kuvert.net/ https://kuvert.net/app 'https://kuvert.net/api/index.php?a=config' https://kuvert.net/api/config.php https://kuvert.net/api/_lib/license.php https://kuvert.net/teams.html https://kuvert.net/sw.js; do
+            echo "=== $u"; curl -sS -m 20 -D - -o /tmp/b "$u" | tr -d '\r'; case "$u" in *a=config) cat /tmp/b; echo;; esac
+          done
+      - name: SSH-Hostkeys
+        env:
+          HOST: ${{ secrets.STRATO_SFTP_HOST }}
+        run: |
+          for i in 1 2 3 4 5; do ssh-keyscan -T 15 -t ed25519,ecdsa,rsa "$HOST" 2>/dev/null | cut -d' ' -f2- ; echo "-- $i"; done
