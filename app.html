@@ -57,6 +57,15 @@
   .pw-row .btn{min-height:40px;padding:0 14px;font-size:16px}
   .opts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
   .check{margin-top:18px}
+  .mail-set{margin:12px 0 0 26px}
+  .mail-set .input{flex:1;min-width:0}
+  #mailStep2{margin-top:18px}
+  .mail-set .note{min-height:0;margin-top:8px}
+  .mail-set .note:empty{display:none}
+  .mail-code{font-family:var(--mono);letter-spacing:.2em}
+  .mail-code::placeholder{letter-spacing:0}
+  .mail-forget{margin:6px 0 0 26px;font-size:15px}
+  #mailTo{overflow-wrap:anywhere}
   .check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
 
   /* Aktionsleiste: Desktop im Formular, Handy fest unten am Daumen */
@@ -139,7 +148,8 @@
     .pw-remind{flex-wrap:wrap;row-gap:4px}
     .pw-remind > span:first-child{flex-basis:100%}
     .pw-row .gen-label{display:none}
-    .pw-row .btn{width:48px;padding:0;justify-content:center}
+    #pwGen{width:48px;padding:0;justify-content:center}
+    .mail-set,.mail-forget{margin-left:0}
     .mode{gap:8px}
     .mode button{padding:11px 10px 12px 36px}
     .mode button::before{left:11px;top:13px}
@@ -214,6 +224,27 @@
           </div>
         </div>
         <label class="check"><input type="checkbox" id="browserNotify"> <span>Browser-Meldung, sobald es geöffnet wird (solange die App offen ist)</span></label>
+        <div id="mailWrap" hidden>
+          <label class="check"><input type="checkbox" id="mailOn"> <span>Per E-Mail melden, sobald es geöffnet wird<span id="mailTo"></span></span></label>
+          <div class="mail-set" id="mailSet" hidden>
+            <div id="mailStep1">
+              <label class="label" for="mailAddr">Deine E-Mail-Adresse</label>
+              <div class="pw-row">
+                <input class="input" id="mailAddr" type="email" placeholder="du@beispiel.de" autocomplete="email" autocapitalize="off" spellcheck="false">
+                <button class="btn btn-ghost" id="mailSend" type="button">Code schicken</button>
+              </div>
+            </div>
+            <div id="mailStep2" hidden>
+              <label class="label" for="mailCode">Code aus der E-Mail</label>
+              <div class="pw-row">
+                <input class="input mail-code" id="mailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 Ziffern">
+                <button class="btn btn-ghost" id="mailCheck" type="button">Bestätigen</button>
+              </div>
+            </div>
+            <p class="note" id="mailNote" role="status"></p>
+          </div>
+          <button class="textbtn mail-forget" id="mailForget" type="button" hidden>Adresse in diesem Browser vergessen</button>
+        </div>
       </div>
 
       <p class="note" id="formNote" role="alert"></p>

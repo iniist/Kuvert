@@ -101,6 +101,16 @@ Ab jetzt gilt: **Push auf `main` = live.** Arbeite deshalb auf eigenen Branches 
 'db'     => ['dsn' => 'mysql:host=…;dbname=…;charset=utf8mb4', 'user' => '…', 'pass' => '…'],
 ```
 
+   Optional für E-Mail-Meldungen (Postfach vorher bei Strato anlegen):
+
+```php
+'mail' => ['enabled' => true, 'transport' => 'smtp', 'from' => 'kuvert@kuvert.net',
+           'smtp' => ['host' => 'smtp.strato.de', 'port' => 465, 'secure' => 'ssl',
+                      'user' => 'kuvert@kuvert.net', 'pass' => '…']],
+```
+
+   `secret` danach nicht mehr ändern, sonst müssen alle ihre Adresse neu bestätigen.
+
 3. **PHP-Version**: Strato-Menü → Einstellungen → PHP-Version auf **8.1 oder neuer** stellen.
 4. **Prüfen**:
    - `https://kuvert.net/api/index.php?a=config` → JSON

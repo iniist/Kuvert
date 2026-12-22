@@ -33,6 +33,16 @@ return [
         // 'pass' => '',
     ],
 
+    // E-Mail-Meldung „Dein Kuvert wurde geöffnet“ (nur an Adressen, die per Code bestätigt wurden).
+    // transport: 'smtp' (Strato: smtp.strato.de:465 ssl), 'mail' (PHP mail()), 'log' (schreibt nur api/_data/mail.log, zum Testen)
+    'mail' => [
+        'enabled'   => false,
+        'transport' => 'smtp',
+        'from'      => 'kuvert@kuvert.net',
+        'from_name' => 'Kuvert',
+        'smtp' => ['host' => 'smtp.strato.de', 'port' => 465, 'secure' => 'ssl', 'user' => 'kuvert@kuvert.net', 'pass' => ''],
+    ],
+
     // Grenzen (optional anpassen).
     // 'limits' => [
     //     'max_message_chars'         => 20000,

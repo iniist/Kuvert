@@ -10,7 +10,7 @@ Geheimnisse verschicken, im Browser verschlüsselt, kostenlos und ohne Konto. Es
 | Wo liegt die Nachricht? | nur im Link | als Chiffretext auf dem Server, bis sie geöffnet wird |
 | Nach dem Lesen | bleibt lesbar, solange der Link existiert | gelöscht |
 | Verschlüsselung | mit Passwort (ohne Passwort nur kodiert) | immer, Schlüssel nur im Link |
-| Lesebestätigung | keine | Status-Link, Browser-Meldung |
+| Lesebestätigung | keine | Status-Link, Browser-Meldung, E-Mail |
 | Länge | ca. 900 Zeichen | bis 20.000 Zeichen |
 
 ---
@@ -90,7 +90,9 @@ pro Anschluss (`limits.daily_creates_per_ip`).
    nur er mit seinem Zufallswert (`claim`) noch 10 Minuten lang erneut abholen (`limits.claim_seconds`).
 6. Ein falsches Passwort lehnt der Server ab, **ohne** den Chiffretext herauszugeben. Wer nur den Link hat, kann also nicht
    offline raten. Nach 5 Fehlversuchen wird die Nachricht vernichtet, auch bei gleichzeitigen Anfragen.
-7. Der Absender bekommt einen **Status-Link** (`#s1.<id>.<statusToken>`) und auf Wunsch eine Browser-Meldung, solange die App offen ist.
+7. Der Absender bekommt einen **Status-Link** (`#s1.<id>.<statusToken>`) und auf Wunsch eine Browser-Meldung (solange die App offen ist) oder eine **E-Mail**.
+   Mails gehen nur an Adressen, die per 6-stelligem Code bestätigt wurden. Die Bestätigung liegt als signiertes Token im Browser,
+   der Server führt keine Adressliste. Die Adresse steht nur bis zum Öffnen oder Ablauf beim Kuvert (`api/_lib/mail.php`).
 8. Wer das Kuvert zuerst öffnet, gewinnt. Der eigentliche Empfänger sieht dann „Bereits geöffnet“, ein Abfangen fällt also auf.
 
 Der Server speichert: Chiffretext, Hashes, Zeiten und Fehlversuche, dazu kurzzeitig einen HMAC der IP-Adresse als Zähler.
@@ -104,6 +106,7 @@ und stündlich über `.github/workflows/aufraeumen.yml`.
    - am besten als `kuvert-config.php` **eine Ebene über** dem Ordner, auf den die Domain zeigt (nicht per Web erreichbar),
    - alternativ als `api/config.php` (durch `.htaccess` geschützt).
    - `secret` setzen: `openssl rand -hex 32` (geht auf jedem Mac/Linux)
+   - für E-Mail-Meldungen optional `mail` ausfüllen (Postfach bei Strato, `mail.enabled = true`)
 3. **Hochladen:** alles außer `tests/` (und ohne `.git`). Die Tabellen werden beim ersten Aufruf automatisch angelegt.
 4. **Prüfen:**
    - `https://kuvert.net/api/index.php?a=config` muss JSON liefern.

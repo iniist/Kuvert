@@ -23,7 +23,7 @@ return [
                   : ['dsn' => 'sqlite:' . __DIR__ . '/test.sqlite'],
   'mail'     => ['enabled' => true, 'transport' => 'log', 'from' => 'kuvert@example.test'],
   'limits'   => ['daily_creates_per_ip' => 100000],
-  'rate'     => ['create' => 1000, 'peek' => 1000, 'read' => 1000, 'status' => 1000, 'revoke' => 1000],
+  'rate'     => ['create' => 1000, 'peek' => 1000, 'read' => 1000, 'status' => 1000, 'revoke' => 1000, 'mailcode' => 1000, 'mailverify' => 1000],
 ];
 PHP
 export KUVERT_CONFIG="$TMP/config.php"

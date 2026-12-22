@@ -3,6 +3,7 @@
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
@@ -133,6 +134,35 @@ try {
   await ap.waitForFunction(() => /zurückgezogen/.test(document.getElementById("sentList").textContent));
   await titleIs(await open(rcv, link2, "empfänger-3"), "Zurückgezogen");
   step("Zurückziehen: Empfänger sieht „Zurückgezogen“");
+
+  /* ================= Meldung per E-Mail ================= */
+  const ml = await open(await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), "/app", "mail");
+  await onceMode(ml);
+  assert.equal(await ml.isChecked("#mailOn"), false, "standardmäßig aus");
+  await ml.check("#mailOn");
+  await ml.fill("#msg", "mit Meldung");
+  await ml.click("#sealBtn");
+  await ml.waitForFunction(() => /Bestätige zuerst/.test(document.getElementById("formNote").textContent));
+  await ml.fill("#mailAddr", "ich@example.test"); await ml.click("#mailSend");
+  await ml.waitForSelector("#mailStep2", { state: "visible" });
+  await ml.screenshot({ path: path.join(OUT, "mail-code.png"), fullPage: true });
+  const mailLog = () => readFileSync(path.join(OUT, "../../api/_data/mail.log"), "utf8");
+  await ml.fill("#mailCode", "12"); await ml.click("#mailCheck");
+  await ml.waitForFunction(() => /6 Ziffern/.test(document.getElementById("mailNote").textContent));
+  await ml.fill("#mailCode", mailLog().match(/To: ich@example\.test\tSubject: (\d{6})/)[1]); await ml.click("#mailCheck");
+  await ml.waitForFunction(() => /ich@example\.test/.test(document.getElementById("mailTo").textContent) && document.getElementById("mailSet").hidden);
+  assert.equal(await ml.textContent("#formNote"), "", "alter Hinweis ist weg");
+  await ml.screenshot({ path: path.join(OUT, "mail-fertig.png"), fullPage: true });
+  const mailLink = await sealOnce(ml, "mit Meldung");
+  const mr = await open(rcv, mailLink, "mail-empfänger");
+  await mr.click("#rOpenNoPass"); await mr.waitForSelector("#rRevealWrap", { state: "visible" });
+  await mr.waitForTimeout(400);
+  assert.match(mailLog(), /To: ich@example\.test\tSubject: Dein Kuvert wurde geöffnet/);
+  await ml.reload(); await onceMode(ml);
+  assert.match(await ml.textContent("#mailTo"), /ich@example\.test/, "Adresse bleibt bestätigt");
+  await ml.click("#mailForget");
+  assert.equal(await ml.evaluate(() => localStorage.getItem("kuvert-mail")), null);
+  step("E-Mail-Meldung: Code anfordern, bestätigen, Mail beim Öffnen, Adresse vergessen");
 
   /* ================= Rückmeldungen in der App ================= */
   const fb = await open(await context({ viewport: { width: 1280, height: 900 } }), "/app", "rückmeldungen");

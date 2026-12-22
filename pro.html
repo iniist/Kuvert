@@ -94,7 +94,7 @@
    },
    "featureList": [
     "Selbstzerstörung nach dem ersten Öffnen",
-    "Lesebestätigung per Status-Link oder Browser-Meldung",
+    "Lesebestätigung per Status-Link, Browser oder E-Mail",
     "Ende-zu-Ende-Verschlüsselung",
     "Vernichtung nach 5 falschen Passwörtern",
     "Ablaufdatum 1 Stunde bis 30 Tage",
@@ -124,7 +124,7 @@
      "name": "Was wird gespeichert, und wie lange?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Chiffretext, Prüfwerte (Hashes) und Zeitpunkte. Nach dem Öffnen wird der Chiffretext gelöscht, sobald der Browser des Empfängers die Ankunft bestätigt. Bricht ihm vorher die Verbindung ab, kann nur er noch 10 Minuten lang erneut abholen, danach räumt der Server auf (in der Regel innerhalb einer Stunde). „Geöffnet am …“ bleibt 7 Tage abrufbar, dann ist auch das weg."
+      "text": "Chiffretext, Prüfwerte (Hashes) und Zeitpunkte, auf Wunsch deine bestätigte E-Mail-Adresse für die Meldung (wird beim Öffnen gelöscht). Nach dem Öffnen wird der Chiffretext gelöscht, sobald der Browser des Empfängers die Ankunft bestätigt. Bricht ihm vorher die Verbindung ab, kann nur er noch 10 Minuten lang erneut abholen, danach räumt der Server auf (in der Regel innerhalb einer Stunde). „Geöffnet am …“ bleibt 7 Tage abrufbar, dann ist auch das weg."
      }
     },
     {
@@ -262,7 +262,7 @@
       <div class="steps">
         <div class="step"><div class="step-n">1</div><h3>Im Browser verschlüsseln</h3><p>Ein zufälliger 256-Bit-Schlüssel verschlüsselt die Nachricht. Er steht nur hinter dem <b class="mono">#</b> im Link und erreicht nie einen Server.</p></div>
         <div class="step"><div class="step-n">2</div><h3>Genau einmal abholen</h3><p>Nur wer den Link (und ggf. das Passwort) hat, kann abholen. Der Server gibt den Chiffretext nur an diesen einen Browser heraus und löscht ihn, sobald er angekommen ist.</p></div>
-        <div class="step"><div class="step-n">3</div><h3>Du erfährst es</h3><p>Status-Link und Browser-Meldung zeigen dir, wann geöffnet wurde. Wurde der Link abgefangen, sieht der Empfänger „bereits geöffnet“.</p></div>
+        <div class="step"><div class="step-n">3</div><h3>Du erfährst es</h3><p>Status-Link, Browser-Meldung oder E-Mail zeigen dir, wann geöffnet wurde. Wurde der Link abgefangen, sieht der Empfänger „bereits geöffnet“.</p></div>
       </div>
     </div>
   </section>
@@ -279,7 +279,7 @@
         <details open><summary>Kann der Server meine Nachricht lesen?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans"><strong>Nein.</strong> Verschlüsselt wird in deinem Browser, der Schlüssel steht nur im <strong>#</strong>-Teil des Links. Auf dem Server liegt ausschließlich Chiffretext, unlesbar auch für den Betreiber und den Hoster.</div></details>
         <details><summary>Was wird gespeichert, und wie lange?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-          <div class="ans">Chiffretext, Prüfwerte (Hashes) und Zeitpunkte. Nach dem Öffnen wird der Chiffretext gelöscht, sobald der Browser des Empfängers die Ankunft bestätigt. Bricht ihm vorher die Verbindung ab, kann nur er noch 10 Minuten lang erneut abholen, danach räumt der Server auf (in der Regel innerhalb einer Stunde). „Geöffnet am …“ bleibt 7 Tage abrufbar, dann ist auch das weg.</div></details>
+          <div class="ans">Chiffretext, Prüfwerte (Hashes) und Zeitpunkte, auf Wunsch deine bestätigte E-Mail-Adresse für die Meldung (wird beim Öffnen gelöscht). Nach dem Öffnen wird der Chiffretext gelöscht, sobald der Browser des Empfängers die Ankunft bestätigt. Bricht ihm vorher die Verbindung ab, kann nur er noch 10 Minuten lang erneut abholen, danach räumt der Server auf (in der Regel innerhalb einer Stunde). „Geöffnet am …“ bleibt 7 Tage abrufbar, dann ist auch das weg.</div></details>
         <details><summary>Was, wenn jemand den Link abfängt?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Wer zuerst öffnet, bekommt die Nachricht, danach ist sie weg. Der eigentliche Empfänger sieht <strong>„bereits geöffnet“</strong>, und du siehst den Zeitpunkt. Mit Passwort über einen zweiten Weg nützt der Link allein gar nichts.</div></details>
         <details><summary>Und bei falschen Passwörtern?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>

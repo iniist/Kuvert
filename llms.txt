@@ -17,7 +17,7 @@ Sprache der Website: Deutsch. Anbieter: Daniel Scholz (iniist, privates Projekt,
 
 - Einmal-Nachrichten: Die verschlüsselte Nachricht liegt bis zum ersten Öffnen auf dem Server und wird nach dem Öffnen gelöscht, sobald sie beim Empfänger angekommen ist (bei Verbindungsabbruch: nach einer kurzen Reserve nur für denselben Browser).
 - Ende-zu-Ende verschlüsselt: Der Schlüssel steht nur im Link-Fragment; der Server speichert ausschließlich Chiffretext und kann nicht mitlesen.
-- Lesebestätigung: per Status-Link oder Browser-Benachrichtigung.
+- Lesebestätigung: per Status-Link, Browser-Benachrichtigung oder E-Mail (nach einmaliger Bestätigung der Adresse).
 - Schutz: Ablaufdatum (1 Stunde bis 30 Tage), Vernichtung nach 5 falschen Passwörtern; der Server prüft Passwörter, ohne den Inhalt herauszugeben (kein Offline-Raten möglich).
 - Abfang-Erkennung: Wurde der Link von jemand anderem zuerst geöffnet, sieht der Empfänger „bereits geöffnet“.
 - Länge: bis 20.000 Zeichen.
