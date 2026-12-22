@@ -36,7 +36,7 @@ function kv_notify_event(string $to, string $event, string $id, int $when): void
         return;
     }
     $body .= "Diese Mail wurde einmalig verschickt, weil beim Erstellen eine Benachrichtigung gewünscht war.\n"
-        . "Deine E-Mail-Adresse ist damit vom Server gelöscht.\n\n— Kuvert Pro · {$site}/pro.html\n";
+        . "Deine E-Mail-Adresse ist damit vom Server gelöscht.\n\n— Kuvert · {$site}\n";
     kv_mail_send($to, $subject, $body);
 }
 

@@ -71,6 +71,7 @@ function kv_defaults(): array
             'daily_creates_per_license' => 200,
             'daily_creates_per_ip'      => 50,   // Einmal-Kuverts pro IP und Tag (kostenlos, gegen Missbrauch)
             'status_retention'          => 604800,  // wie lange "gelesen am …" abrufbar bleibt
+            'claim_seconds'             => 600,     // so lange kann derselbe Browser nach einem Verbindungsabbruch erneut abholen
         ],
         'rate' => [   // Anfragen pro IP und 10 Minuten
             'license' => 20,
@@ -78,6 +79,7 @@ function kv_defaults(): array
             'peek'    => 120,
             'read'    => 30,
             'status'  => 300,
+            'revoke'  => 60,
             'inquiry' => 5,
         ],
         'trust_proxy_header' => '',  // z. B. 'HTTP_X_FORWARDED_FOR', nur wenn ein vertrauenswürdiger Proxy davor sitzt
@@ -165,6 +167,20 @@ function kv_client_ip(): string
         return trim($parts[0]);
     }
     return (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+}
+
+/** Wie kv_client_ip(), aber IPv6 auf das /64-Netz gekürzt: Ein Anschluss hat davon Milliarden Adressen. */
+function kv_client_net(): string
+{
+    $ip = kv_client_ip();
+    $bin = @inet_pton($ip);
+    if ($bin === false || strlen($bin) !== 16) {
+        return $ip;
+    }
+    if (str_starts_with($bin, str_repeat("\0", 10) . "\xff\xff")) {
+        return (string)inet_ntop(substr($bin, 12));   // IPv4 in IPv6-Schreibweise
+    }
+    return bin2hex(substr($bin, 0, 8)) . '/64';
 }
 
 /* ---------------- request / response ---------------- */

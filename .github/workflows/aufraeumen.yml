@@ -1,0 +1,15 @@
+# Ruft einmal pro Stunde die API auf. Dabei löscht der Server Abgelaufenes, auch wenn gerade niemand Kuvert nutzt.
+# GitHub schaltet Zeitpläne ab, wenn sich 60 Tage nichts im Repo tut (vorher kommt eine Mail). Dann einfach
+# unter Actions wieder einschalten. Ohne diesen Aufruf löscht der Server beim nächsten Besuch.
+name: Aufräumen (stündlich)
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl -fsS -m 30 --retry 3 -o /dev/null 'https://kuvert.net/api/index.php?a=config'

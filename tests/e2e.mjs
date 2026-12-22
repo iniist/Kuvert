@@ -90,6 +90,23 @@ try {
   await titleIs(rp2, "Bereits geöffnet");
   step("Einmal-Kuvert ohne Lizenz: falsches Passwort, öffnen, zweites Öffnen „Bereits geöffnet“");
 
+  await ap.click("#newBtn");
+  const lost = await sealOnce(ap, "nicht verloren");
+  const lp = await rcv.newPage(); watch(lp, "funkloch");
+  let cut = true;
+  await lp.route("**/api/index.php?a=read", async (r) => { if (!cut) return r.continue(); cut = false; await r.fetch(); await r.abort(); });
+  await lp.goto(lost);
+  await lp.click("#rOpenNoPass");
+  await lp.waitForFunction(() => /nicht verloren/.test(document.getElementById("rNote").textContent));
+  await titleIs(await open(rcv, lost, "fremder-tab"), "Bereits geöffnet");
+  await lp.reload();
+  await titleIs(lp, "Beim Öffnen unterbrochen");
+  await lp.click("#rOpenNoPass");
+  await lp.waitForSelector("#rRevealWrap", { state: "visible" });
+  assert.equal(await lp.textContent("#rReveal"), "nicht verloren");
+  await lp.waitForFunction(() => /ist vom Server gelöscht/.test(document.getElementById("rSub").textContent));
+  step("Funkloch beim Öffnen: Nachricht bleibt für diesen Tab abrufbar, für andere nicht");
+
   await ap.click("#sentRefresh");
   await ap.waitForFunction(() => /Geöffnet am/.test(document.getElementById("liveText").textContent) && /Geöffnet am/.test(document.getElementById("sentList").textContent));
   await ap.click("#copyStatus");
