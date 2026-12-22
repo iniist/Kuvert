@@ -185,6 +185,30 @@ try {
   await ph.waitForSelector("#mobileMenu", { state: "hidden" });
   step("Startseite: Werkzeug, alte Links (#0/#1), Sprungmarken, Handy-Menü mit Farbschema");
 
+  /* ================= Barrierefreiheit (axe-core) ================= */
+  let axe = null;
+  try { axe = require.resolve("axe-core/axe.min.js"); } catch (_) { console.log("– axe-core nicht installiert, Prüfung übersprungen"); }
+  if (axe) {
+    const pages = ["/index.html", "/app?mode=pro", "/pro.html", "/datenschutz.html", "/impressum.html", "/nutzungsbedingungen.html", "/ratgeber.html",
+                   "/privnote-alternative.html", "/404.html", freeLink, lost];
+    for (const theme of ["light", "dark"]) {
+      const ax = await context({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", bypassCSP: true });
+      await ax.addInitScript((t) => localStorage.setItem("kuvert-theme", t), theme);
+      for (const url of pages) {
+        const p = await open(ax, url, "axe " + url.split("#")[0]);
+        await p.evaluate(() => document.querySelectorAll(".reveal-up").forEach((e) => e.classList.add("in")));
+        await p.waitForTimeout(500);
+        await p.addScriptTag({ path: axe });
+        const bad = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"] }))
+          .violations.map((v) => v.id + ": " + v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")));
+        assert.deepEqual(bad, [], `Barrierefreiheit ${theme} ${url.split("#")[0]}`);
+        await p.close();
+      }
+      await ax.close();
+    }
+    step("Barrierefreiheit: keine Verstöße auf " + pages.length + " Ansichten, hell und dunkel");
+  }
+
   assert.deepEqual(errors, [], "keine JS-Fehler");
   console.log("\nE2E: alles grün");
 } catch (e) {

@@ -1,10 +1,10 @@
 # Kuvert
 
-> Kuvert (kuvert.net) ist ein kostenloses Open-Source-Werkzeug, um Passwörter, Zugangsdaten und vertrauliche Notizen sicher zu teilen. Die Nachricht wird im Browser verschlüsselt (AES-256-GCM) und steckt komplett im Link – ohne Server, ohne Datenbank, ohne Konto. Dazu gibt es, ebenfalls kostenlos, Einmal-Kuverts: Nachrichten, die sich nach dem ersten Öffnen selbst löschen, mit Lesebestätigung.
+> Kuvert (kuvert.net) ist ein kostenloses Open-Source-Werkzeug, um Passwörter, Zugangsdaten und vertrauliche Notizen sicher zu teilen. Bei Link-Kuverts wird die Nachricht im Browser verschlüsselt (AES-256-GCM, mit Passwort) und steckt komplett im Link, ohne Server und ohne Konto. Dazu gibt es, ebenfalls kostenlos, Einmal-Kuverts: Nachrichten, die sich nach dem ersten Öffnen selbst löschen, mit Lesebestätigung.
 
 Sprache der Website: Deutsch. Anbieter: Daniel Scholz (iniist, privates Projekt, Deutschland). Quelltext: https://github.com/iniist/Kuvert (MIT-Lizenz).
 
-## Kuvert (kostenlos)
+## Link-Kuverts (kostenlos)
 
 - Zweck: Geheimnisse wie Passwörter, WLAN-Zugänge, Wiederherstellungscodes oder vertrauliche Notizen per Link oder QR-Code verschicken.
 - Funktionsweise: Der Inhalt wird im Browser verschlüsselt und im Fragment des Links abgelegt (der Teil hinter `#`). Browser senden das Fragment nie an einen Server. Es gibt keine Datenbank und keine Speicherung.
@@ -25,7 +25,7 @@ Sprache der Website: Deutsch. Anbieter: Daniel Scholz (iniist, privates Projekt,
 
 ## Abgrenzung
 
-- Gegenüber PrivNote, One-Time Secret und ähnlichen Diensten: Die kostenlose Version von Kuvert speichert nichts auf einem Server. Einmal-Kuverts speichern nur Chiffretext; der Schlüssel erreicht den Server nie.
+- Gegenüber PrivNote, One-Time Secret und ähnlichen Diensten: Link-Kuverts werden auf keinem Server gespeichert. Einmal-Kuverts speichern nur Chiffretext; der Schlüssel erreicht den Server nie.
 - Gegenüber Messengern: Kuvert-Nachrichten bleiben nicht im Chatverlauf lesbar, wenn ein Passwort genutzt wird (bzw. werden als Einmal-Kuvert nach dem Öffnen gelöscht).
 
 ## Seiten

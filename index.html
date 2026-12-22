@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kuvert – Passwörter sicher teilen, verschlüsselt per Link</title>
-<meta name="description" content="Passwörter und vertrauliche Nachrichten sicher verschicken: im Browser verschlüsselt (AES-256), ohne Server, ohne Konto. Kostenlos und Open Source.">
+<meta name="description" content="Passwörter und vertrauliche Nachrichten sicher verschicken: im Browser verschlüsselt (AES-256), als Link oder nur einmal lesbar. Ohne Konto, kostenlos, Open Source.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://kuvert.net/">
 <link rel="alternate" hreflang="de" href="https://kuvert.net/">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kuvert">
 <meta property="og:title" content="Kuvert – Passwörter sicher teilen, verschlüsselt per Link">
-<meta property="og:description" content="Verschlüsselt im Browser, ohne Server, ohne Konto. Die Nachricht steckt nur im Link.">
+<meta property="og:description" content="Verschlüsselt im Browser, ohne Konto. Als Link oder nur einmal lesbar.">
 <meta property="og:url" content="https://kuvert.net/">
 <meta property="og:image" content="https://kuvert.net/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kuvert – Geheimnisse verschicken, ohne Spuren">
-<meta name="twitter:description" content="Verschlüsselt im Browser, ohne Server, ohne Konto. Die Nachricht steckt nur im Link.">
+<meta name="twitter:description" content="Verschlüsselt im Browser, ohne Konto. Als Link oder nur einmal lesbar.">
 <meta name="twitter:image" content="https://kuvert.net/og-image.png">
 <meta name="theme-color" content="#efe9dd">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -67,7 +67,7 @@
    "name": "Kuvert",
    "url": "https://kuvert.net/",
    "inLanguage": "de-DE",
-   "description": "Passwörter und vertrauliche Nachrichten sicher teilen: im Browser mit AES-256-GCM verschlüsselt, die Nachricht steckt nur im Link. Ohne Server, ohne Konto.",
+   "description": "Passwörter und vertrauliche Nachrichten sicher teilen: im Browser mit AES-256-GCM verschlüsselt, als Link oder nur einmal lesbar. Ohne Konto.",
    "applicationCategory": "SecurityApplication",
    "operatingSystem": "Alle (Webbrowser)",
    "browserRequirements": "Aktueller Browser mit Web Crypto API",
@@ -80,8 +80,9 @@
    },
    "featureList": [
     "Verschlüsselung im Browser (AES-256-GCM, PBKDF2)",
-    "Nachricht steckt komplett im Link",
-    "Kein Server, keine Datenbank, kein Konto",
+    "Link-Kuverts: Nachricht steckt komplett im Link, ohne Server",
+    "Einmal-Kuverts: löschen sich nach dem Lesen",
+    "Kein Konto",
     "QR-Code",
     "Open Source"
    ],
@@ -117,7 +118,7 @@
      "name": "Wo werden meine Daten gespeichert?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Nirgends. Die kostenlose Version hat keinen Server, keine Datenbank und kein Konto. Die Nachricht existiert nur im Link, den du verschickst."
+      "text": "Link-Kuverts: nirgends. Die Nachricht existiert nur im Link, den du verschickst. Einmal-Kuverts liegen verschlüsselt auf einem Server in Deutschland, bis sie geöffnet werden. Den Schlüssel kennt der Server nicht."
      }
     },
     {
@@ -125,7 +126,7 @@
      "name": "Löscht sich die Nachricht nach dem Lesen?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "In der kostenlosen Version nicht, denn ohne Server gibt es niemanden, der löschen könnte. Lösch den Link dort, wo du ihn geteilt hast. Echte Selbstzerstörung mit Lesebestätigung bieten die Einmal-Kuverts, ebenfalls kostenlos."
+      "text": "Ein Einmal-Kuvert ja, und du erfährst, wann es geöffnet wurde. Ein Link-Kuvert nicht: Ohne Server gibt es niemanden, der löschen könnte. Lösch den Link dort, wo du ihn geteilt hast."
      }
     },
     {
@@ -133,7 +134,7 @@
      "name": "Was ist der Unterschied zu PrivNote & Co.?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Solche Dienste legen deine Nachricht auf ihren Server. Kuvert kommt ohne aus, es gibt also nichts, das gehackt oder herausverlangt werden könnte. Einmal-Kuverts nutzen einen Server, aber nur für Chiffretext: Den Schlüssel bekommt er nie."
+      "text": "Solche Dienste legen deine Nachricht auf ihren Server. Ein Link-Kuvert kommt ohne aus, dort gibt es also nichts, das gehackt oder herausverlangt werden könnte. Einmal-Kuverts nutzen einen Server, aber nur für Chiffretext: Den Schlüssel bekommt er nie."
      }
     },
     {
@@ -141,7 +142,7 @@
      "name": "Wie lang darf eine Nachricht sein?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Etwa 900 Zeichen. Mehr passt nicht zuverlässig in einen Link. Ideal für Passwörter, Codes und kurze Notizen."
+      "text": "Beim Link-Kuvert etwa 900 Zeichen, mehr passt nicht zuverlässig in einen Link. Beim Einmal-Kuvert bis zu 20.000 Zeichen."
      }
     },
     {
@@ -201,7 +202,7 @@
       <p class="rsub" id="rSub">Gib das Passwort ein, um sie zu öffnen.</p>
       <div id="rPassBlock" class="rpass-row">
         <input class="input" id="rPass" type="text" placeholder="Passwort" autocomplete="off" spellcheck="false" aria-label="Passwort">
-        <button class="btn-open" id="rOpen" type="button">Öffnen</button>
+        <button class="btn btn-primary" id="rOpen" type="button">Öffnen</button>
       </div>
       <div class="reveal" id="rReveal"><div class="redacted"><span></span><span></span><span></span></div></div>
       <p class="note" id="rNote"></p>
@@ -222,10 +223,10 @@
     <div class="wrap hero-grid hero-home">
       <div>
         <h1><span class="h1-pre">Passwörter sicher teilen</span> Die Nachricht steckt im Link. Sonst nirgends.</h1>
-        <p class="lede">Passwörter und Vertrauliches verschicken, ohne dass es irgendwo liegen bleibt.</p>
+        <p class="lede">Passwörter und Vertrauliches verschicken, ohne dass sie auf einem Server liegen bleiben.</p>
         <ul class="perks">
-          <li><span class="n">01</span><div><b>Kein Server, kein Konto</b><span>Gespeichert wird nichts. Die Nachricht gibt es nur im Link.</span></div></li>
-          <li><span class="n">02</span><div><b>Im Browser verschlüsselt</b><span>AES-256, bevor irgendetwas dein Gerät verlässt.</span></div></li>
+          <li><span class="n">01</span><div><b>Kein Konto, keine Datenbank</b><span>Ein Link-Kuvert wird nirgends gespeichert. Es gibt die Nachricht nur im Link.</span></div></li>
+          <li><span class="n">02</span><div><b>Im Browser verschlüsselt</b><span>Mit Passwort per AES-256, bevor irgendetwas dein Gerät verlässt.</span></div></li>
           <li><span class="n">03</span><div><b>Offener Quelltext</b><span>Jeder kann nachprüfen, was Kuvert tut. <a class="ul" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Auf GitHub</a></span></div></li>
         </ul>
         <p class="aside">Soll die Nachricht nach dem Lesen verschwinden? Das kann ein <a class="ul" href="./pro.html">Einmal-Kuvert</a>, ebenfalls kostenlos.</p>
@@ -303,43 +304,51 @@
       <p class="intro">Beide Varianten sind kostenlos, ohne Konto und ohne Werbung. Soll eine Nachricht nach dem Lesen verschwinden, nimm ein Einmal-Kuvert.</p>
 
       <div class="compare" role="table" aria-label="Link-Kuvert und Einmal-Kuvert im Vergleich">
-        <div class="k blank head" role="columnheader"></div>
-        <div class="v head" role="columnheader">
-          <h3>Link-Kuvert</h3>
-          <p class="price">0 €</p>
-          <p class="per">für immer</p>
-          <a class="go" href="#tool">Jetzt schreiben</a>
+        <div class="row" role="row">
+          <div class="k blank head" role="columnheader"><span class="sr-only">Eigenschaft</span></div>
+          <div class="v head" role="columnheader">
+            <h3>Link-Kuvert</h3>
+            <p class="price">0 €</p>
+            <p class="per">für immer</p>
+            <a class="go" href="#tool">Jetzt schreiben</a>
+          </div>
+          <div class="v head pro" role="columnheader">
+            <h3>Einmal-Kuvert</h3>
+            <p class="price">0 €</p>
+            <p class="per">ebenfalls kostenlos</p>
+            <a class="go" href="./app?mode=pro">Einmal-Kuvert schreiben</a>
+          </div>
         </div>
-        <div class="v head pro" role="columnheader">
-          <h3>Einmal-Kuvert</h3>
-          <p class="price">0 €</p>
-          <p class="per">ebenfalls kostenlos</p>
-          <a class="go" href="./app?mode=pro">Einmal-Kuvert schreiben</a>
+        <div class="row" role="row">
+          <div class="k" role="rowheader">Wo die Nachricht liegt</div>
+          <div class="v" role="cell">Nur im Link</div>
+          <div class="v pro" role="cell">Verschlüsselt auf dem Server, bis sie geöffnet wird</div>
         </div>
-
-        <div class="k" role="rowheader">Wo die Nachricht liegt</div>
-        <div class="v" role="cell">Nur im Link</div>
-        <div class="v pro" role="cell">Verschlüsselt auf dem Server, bis sie geöffnet wird</div>
-
-        <div class="k" role="rowheader">Nach dem Lesen</div>
-        <div class="v" role="cell">Bleibt lesbar, solange der Link existiert</div>
-        <div class="v pro" role="cell">Löscht sich beim ersten Öffnen</div>
-
-        <div class="k" role="rowheader">Verschlüsselung</div>
-        <div class="v" role="cell">AES-256 mit Passwort, im Browser</div>
-        <div class="v pro" role="cell">Ende-zu-Ende, der Server kennt den Schlüssel nie</div>
-
-        <div class="k" role="rowheader">Lesebestätigung</div>
-        <div class="v no" role="cell">Keine</div>
-        <div class="v pro" role="cell">Per Status-Link oder Browser-Meldung</div>
-
-        <div class="k" role="rowheader">Falsche Passwörter</div>
-        <div class="v no" role="cell">Kein Limit</div>
-        <div class="v pro" role="cell">Nach 5 Versuchen vernichtet</div>
-
-        <div class="k last" role="rowheader">Länge und Ablauf</div>
-        <div class="v last" role="cell">Etwa 900 Zeichen</div>
-        <div class="v pro last" role="cell">Bis 20.000 Zeichen, Ablaufdatum frei wählbar</div>
+        <div class="row" role="row">
+          <div class="k" role="rowheader">Nach dem Lesen</div>
+          <div class="v" role="cell">Bleibt lesbar, solange der Link existiert</div>
+          <div class="v pro" role="cell">Löscht sich beim ersten Öffnen</div>
+        </div>
+        <div class="row" role="row">
+          <div class="k" role="rowheader">Verschlüsselung</div>
+          <div class="v" role="cell">AES-256 mit Passwort, im Browser</div>
+          <div class="v pro" role="cell">Ende-zu-Ende, der Server kennt den Schlüssel nie</div>
+        </div>
+        <div class="row" role="row">
+          <div class="k" role="rowheader">Lesebestätigung</div>
+          <div class="v no" role="cell">Keine</div>
+          <div class="v pro" role="cell">Per Status-Link oder Browser-Meldung</div>
+        </div>
+        <div class="row" role="row">
+          <div class="k" role="rowheader">Falsche Passwörter</div>
+          <div class="v no" role="cell">Kein Limit</div>
+          <div class="v pro" role="cell">Nach 5 Versuchen vernichtet</div>
+        </div>
+        <div class="row" role="row">
+          <div class="k last" role="rowheader">Länge und Ablauf</div>
+          <div class="v last" role="cell">Etwa 900 Zeichen</div>
+          <div class="v pro last" role="cell">Bis 20.000 Zeichen, Ablaufdatum frei wählbar</div>
+        </div>
       </div>
 
     </div>
@@ -365,20 +374,20 @@
   <section class="section" id="faq">
     <div class="wrap faq-in">
       <h2>Häufige Fragen</h2>
-      <p class="intro">Nichts davon musst du glauben: Der <a class="ul" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Quelltext ist offen</a>, und im Netzwerk-Tab deines Browsers siehst du, dass beim Versiegeln nichts rausgeht.</p>
+      <p class="intro">Nichts davon musst du glauben: Der <a class="ul" href="https://github.com/iniist/Kuvert" target="_blank" rel="noopener">Quelltext ist offen</a>, und im Netzwerk-Tab deines Browsers siehst du, dass beim Versiegeln eines Link-Kuverts nichts rausgeht.</p>
       <div class="faq">
         <details open><summary>Ist das wirklich sicher?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans"><strong>Mit Passwort: ja.</strong> Verschlüsselt wird mit AES-256-GCM, der Schlüssel entsteht per PBKDF2 (600.000 Runden) aus deinem Passwort. <strong>Ohne Passwort</strong> ist die Nachricht nur kodiert, und jeder mit dem Link kann sie lesen.</div></details>
         <details><summary>Wie verschicke ich ein Passwort sicher?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Tipp die Nachricht in Kuvert ein, setze ein <strong>Passwort</strong> und schick den Link per Chat oder Mail. Das Passwort teilst du über einen <strong>zweiten Weg</strong>, etwa per SMS oder Anruf. Wer nur den Link abfängt, kann nichts lesen. Soll die Nachricht nach dem Lesen verschwinden, nimm ein <a href="./pro.html">Einmal-Kuvert</a>, ebenfalls kostenlos.</div></details>
         <details><summary>Wo werden meine Daten gespeichert?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-          <div class="ans">Nirgends. Die kostenlose Version hat keinen Server, keine Datenbank und kein Konto. Die Nachricht existiert nur im Link, den du verschickst.</div></details>
+          <div class="ans"><strong>Link-Kuverts:</strong> nirgends. Die Nachricht existiert nur im Link, den du verschickst. <strong>Einmal-Kuverts</strong> liegen verschlüsselt auf einem Server in Deutschland, bis sie geöffnet werden. Den Schlüssel kennt der Server nicht.</div></details>
         <details><summary>Löscht sich die Nachricht nach dem Lesen?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-          <div class="ans">In der kostenlosen Version nicht, denn ohne Server gibt es niemanden, der löschen könnte. Lösch den Link dort, wo du ihn geteilt hast. Echte Selbstzerstörung mit Lesebestätigung bieten die <a href="./pro.html">Einmal-Kuverts</a>, ebenfalls kostenlos.</div></details>
+          <div class="ans">Ein <a href="./pro.html">Einmal-Kuvert</a> ja, und du erfährst, wann es geöffnet wurde. Ein Link-Kuvert nicht: Ohne Server gibt es niemanden, der löschen könnte. Lösch den Link dort, wo du ihn geteilt hast.</div></details>
         <details><summary>Was ist der Unterschied zu PrivNote &amp; Co.?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-          <div class="ans">Solche Dienste legen deine Nachricht auf ihren Server. Kuvert kommt ohne aus, es gibt also nichts, das gehackt oder herausverlangt werden könnte. Einmal-Kuverts nutzen einen Server, aber nur für Chiffretext: Den Schlüssel bekommt er nie.</div></details>
+          <div class="ans">Solche Dienste legen deine Nachricht auf ihren Server. Ein Link-Kuvert kommt ohne aus, dort gibt es also nichts, das gehackt oder herausverlangt werden könnte. Einmal-Kuverts nutzen einen Server, aber nur für Chiffretext: Den Schlüssel bekommt er nie.</div></details>
         <details><summary>Wie lang darf eine Nachricht sein?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-          <div class="ans">Etwa 900 Zeichen. Mehr passt nicht zuverlässig in einen Link. Ideal für Passwörter, Codes und kurze Notizen.</div></details>
+          <div class="ans">Beim Link-Kuvert etwa 900 Zeichen, mehr passt nicht zuverlässig in einen Link. Beim Einmal-Kuvert bis zu 20.000 Zeichen.</div></details>
         <details><summary>Brauche ich eine App oder ein Konto?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="ans">Nein. Kuvert läuft in jedem aktuellen Browser auf Handy, Tablet und Computer. Absender und Empfänger brauchen weder App noch Konto.</div></details>
         <details><summary>Was kostet das?<span class="pm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
@@ -392,7 +401,7 @@
   <div class="wrap footer-in">
     <div>
       <a class="logo" href="./"><img class="logo-mark" src="./logo.svg" alt="" width="28" height="28">Kuvert</a>
-      <p>Versiegelt im Browser. Gespeichert nirgends.</p>
+      <p>Geheimnisse sicher teilen, versiegelt im Browser.</p>
     </div>
     <nav class="footer-links" aria-label="Fußzeile">
       <a href="./ratgeber.html">Ratgeber</a>

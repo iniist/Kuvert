@@ -3,3 +3,5 @@ teams.html
 teams.js
 api/_lib/license.php
 api/_cli/license.php
+fonts/geist-latin-wght-normal.woff2
+fonts/instrument-serif-latin-400-italic.woff2
